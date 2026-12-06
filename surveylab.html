@@ -63,7 +63,20 @@ header p{margin:0 0 14px;max-width:60ch}
 .eye{position:relative;aspect-ratio:1;max-width:300px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#e9eef0 0 60%,#c9d1d4 100%);border:12px solid #23272b;overflow:hidden}
 .eye .tgt{position:absolute;top:50%;width:54px;height:54px;margin:-27px 0 0;background:#fff;border:2px solid #222;display:grid;place-items:center;font:700 30px/1 system-ui;color:#111}
 .eye .ch,.eye .cv{position:absolute;background:#c8102e}.eye .ch{inset:50% 0 auto;height:2px}.eye .cv{inset:0 auto 0 50%;width:2px}
-.eye.hit .ch,.eye.hit .cv{background:#0f8a4b}
+.eye.hit .ch,.eye.hit .cv{background:#0f8a4b;width:3px}.eye.hit .ch{height:3px;width:auto}
+.eye{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.eye.drag{cursor:grabbing}
+.eye .tgt{transition:box-shadow .2s}.eye.hit .tgt{box-shadow:0 0 0 4px #0f8a4b}
+.eye .arw{position:absolute;top:50%;transform:translateY(-50%);font-size:26px;color:#0A3A34;opacity:0;animation:nudge 1s ease-in-out infinite;pointer-events:none}
+.eye .arw.l{left:10px}.eye .arw.r{right:10px}.eye .arw.on{opacity:.85}
+@keyframes nudge{50%{transform:translate(var(--nx,0),-50%)}}.eye .arw.l{--nx:-6px}.eye .arw.r{--nx:6px}
+.eye .lock{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);background:#0f8a4b;color:#fff;font:700 13px system-ui;padding:3px 10px;border-radius:999px;opacity:0;transition:opacity .25s}.eye.hit .lock{opacity:1}
+.aimhint{text-align:center;font-weight:700;margin:0 0 8px;min-height:1.6em;color:var(--ink)}.aimhint b{color:#0f8a4b}
+.strip{position:relative;height:44px;margin:8px 0 2px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:grab;direction:ltr}
+.strip .ticks{position:absolute;inset:0}.strip .ptr{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#c8102e}
+.strip .tk{position:absolute;bottom:0;width:1px;background:var(--mut);height:8px}.strip .tk.big{height:14px}
+.strip .lab{position:absolute;bottom:15px;font:11px "IBM Plex Mono",monospace;color:var(--mut);transform:translateX(-50%)}
+.strip .mk{position:absolute;top:4px;transform:translateX(-50%);width:22px;height:22px;border-radius:6px;background:#0A3A34;color:#fff;font:700 13px/22px system-ui;text-align:center}
+.strip .mk.nx{background:#c99a2e;color:#111}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
 td.n{text-align:left;direction:ltr;white-space:nowrap;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -89,13 +102,18 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
         <div><b>١) الفقاعة (Circular bubble)</b>
           <div class="sb" id="t-screws"></div></div>
       </div>
-      <div class="eye" id="t-eye"><div class="ch"></div><div class="cv"></div></div>
-      <div class="row" style="justify-content:center;margin:10px 0">
-        <button class="btn" data-r="-3600">−1°</button><button class="btn" data-r="-300">−5′</button><button class="btn" data-r="-20">−20″</button>
-        <button class="btn" data-r="20">+20″</button><button class="btn" data-r="300">+5′</button><button class="btn" data-r="3600">+1°</button>
+      <div class="aimhint" id="t-hint"></div>
+      <div class="eye" id="t-eye" title="اسحب يمين ويسار عشان تلف الجهاز"><div class="ch"></div><div class="cv"></div>
+        <div class="arw l" id="t-al">◀</div><div class="arw r" id="t-ar">▶</div><div class="lock" id="t-lock">✓ مصوّب</div></div>
+      <p class="note" style="text-align:center;margin:6px 0 2px">👆 اسحب داخل العدسة يمين/يسار عشان <b>تلف الجهاز</b>، أو استخدم الشريط تحت. لما تقرب من الحرف يثبت عليه لحاله.</p>
+      <div class="strip" id="t-strip" title="اسحب الشريط عشان تلف بسرعة"><div class="ticks" id="t-ticks"></div><div class="ptr"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;margin:8px 0">
+        <button class="btn" data-r="-10" style="padding:8px 4px">◀ يسار 10°</button>
+        <button class="btn pri" id="t-go" style="padding:8px 4px">لف للهدف التالي ↻</button>
+        <button class="btn" data-r="10" style="padding:8px 4px">يمين 10° ▶</button>
       </div>
-      <label class="f" style="color:var(--ink)">لف الجهاز أفقياً (تقريبي)
-        <input type="range" id="t-rot" min="0" max="359.5" step="0.5" value="0" style="direction:ltr;min-height:44px;padding:0"></label>
+      <label class="f" style="color:var(--ink)">اللفّة الأفقية (سحب سريع)
+        <input type="range" id="t-rot" min="0" max="360" step="0.01" value="0" style="direction:ltr;min-height:44px;padding:0"></label>
       <div class="lcd" id="t-lcd" style="margin-top:10px"><small id="t-lbl">HR</small><span id="t-val"></span><small id="t-flag"></small></div>
       <div class="keys">
         <button id="t-rl">R/L</button><button id="t-vp">V/%</button><button id="t-hold">HOLD</button>
@@ -292,6 +310,16 @@ function tRender(){
   T.tg.forEach(([n,s])=>{const d=norm(s-T.az+648000)-648000;if(Math.abs(d)<4000){const e=document.createElement('div');e.className='tgt';e.textContent=n;
     e.style.left=(W/2-27+d/3600*W*0.55)+'px';eye.appendChild(e)}});
   eye.classList.toggle('hit',!!aimed());
+  const nx=nextTg(),nd=nx?norm(nx[1]-T.az+648000)-648000:0,far=nx&&Math.abs(nd)>=4000;
+  $('t-al').classList.toggle('on',!!(far&&nd<0));$('t-ar').classList.toggle('on',!!(far&&nd>0));
+  const hb=$('t-hint');
+  if(!nx)hb.textContent='';
+  else if(aimed()&&aimed()[0]===nx[0])hb.innerHTML=`<b>✓ مصوّب على ${nx[0]}</b> — اضغط ${tStep()===2?'0 SET':'HOLD'}`;
+  else hb.innerHTML=`الهدف التالي: <b>${nx[0]}</b> — لف ${nd>0?'يمين ▶':'◀ يسار'} حوالي ${Math.max(1,Math.round(Math.abs(nd)/3600))}°`;
+  const ST=$('t-ticks'),SW=$('t-strip').clientWidth||300,PX=SW/120;let h='';
+  for(let a=Math.ceil((T.az/3600-62)/5)*5;a<=T.az/3600+62;a+=5){const x=SW/2+(a-T.az/3600)*PX,v=((a%360)+360)%360;h+=`<div class="tk${v%30?'':' big'}" style="left:${x}px"></div>`+(v%30?'':`<div class="lab" style="left:${x}px">${v}°</div>`)}
+  T.tg.forEach(([n,s])=>{const d=(norm(s-T.az+648000)-648000)/3600;if(Math.abs(d)<62)h+=`<div class="mk${nx&&nx[0]===n?' nx':''}" style="left:${SW/2+d*PX}px">${n}</div>`});
+  ST.innerHTML=h;
   $('t-face').textContent=T.face==='L'?'يسار (Left)':'يمين (Right)';
   $('t-lbl').textContent=T.v?'V':(T.hl?'HL':'HR');
   $('t-flag').textContent=T.hold?'HOLD':(T.on&&!tb.ok()?'TILT':'');
@@ -303,8 +331,28 @@ function tRender(){
     return `<tr><td>${p}${q}</td><td class="n">${l!=null?dms(l):'—'}</td><td class="n">${r!=null?dms(r):'—'}</td><td class="n"><b>${l!=null&&r!=null?dms((l+r)/2):'—'}</b></td></tr>`}).join('');
   if(n===9)setMsg(tm,'خلصت التجربة 👏 قارن زوايا Left و Right — المتوسط هو جوابك.','good');
 }
-document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{T.az=norm(T.az+ +b.dataset.r);$('t-rot').value=Math.floor(T.az/1800)/2;tRender()});
-$('t-rot').oninput=e=>{T.az=Math.round(e.target.value*3600);tRender()};
+function nextTg(){const n=tStep(),k={2:'A',3:'B',4:'C',6:'A',7:'B',8:'C'}[n];return k?T.tg.find(t=>t[0]===k):null}
+let anim=0;
+function setAz(a,quiet){T.az=norm(Math.round(a));$('t-rot').value=(T.az/3600).toFixed(2);tRender()}
+function tween(to,ms){cancelAnimationFrame(anim);const from=T.az,d=norm(to-from+648000)-648000,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);setAz(from+d*e);if(k<1)anim=requestAnimationFrame(step);else setAz(to)};anim=requestAnimationFrame(step)}
+function snap(){let best=null,bd=1e9;T.tg.forEach(([,s])=>{const d=Math.abs(norm(s-T.az+648000)-648000);if(d<bd){bd=d;best=s}});
+  if(best!=null&&bd<=3600&&bd>0)tween(best,Math.min(500,180+bd/12))}
+// drag inside the eyepiece (fine) and on the strip (coarse)
+function dragger(el,secPerPx){let x0=null,a0=0,last=0,vel=0,lt=0;
+  el.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);x0=e.clientX;a0=T.az;last=e.clientX;lt=performance.now();vel=0;el.setPointerCapture(e.pointerId);el.classList.add('drag')});
+  el.addEventListener('pointermove',e=>{if(x0==null)return;const now=performance.now();vel=(e.clientX-last)/Math.max(1,now-lt);last=e.clientX;lt=now;
+    setAz(a0-(e.clientX-x0)*secPerPx())});
+  const end=()=>{if(x0==null)return;x0=null;el.classList.remove('drag');
+    // a little glide, then lock onto a nearby target
+    let v=-vel*secPerPx()*16;const glide=()=>{if(Math.abs(v)<4){snap();return}setAz(T.az+v);v*=0.88;anim=requestAnimationFrame(glide)};glide()};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+dragger($('t-eye'),()=>3600/(($('t-eye').clientWidth||280)*0.55));
+dragger($('t-strip'),()=>3600*120/(($('t-strip').clientWidth||300)));
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{tween(T.az+ +b.dataset.r*3600,350);setTimeout(snap,380)});
+$('t-go').onclick=()=>{const nx=nextTg();if(!nx)return setMsg(tm,tb.ok()?(T.on?'خلصت التصويب كله 👌':'شغّل الجهاز أول.'):'اضبط الفقاعة أول.');
+  const d=Math.abs(norm(nx[1]-T.az+648000)-648000);tween(nx[1],Math.min(1600,500+d/60));setMsg(tm,`الجهاز يلف لين يصير ${nx[0]} على تقاطع الشعرات…`)};
+$('t-rot').oninput=e=>{cancelAnimationFrame(anim);setAz(+e.target.value*3600)};$('t-rot').onchange=snap;
 $('t-pw').onclick=()=>{T.on=!T.on;T.v=false;if(T.on&&!tb.ok())setMsg(tm,'شغّلته والفقاعة مو بالنص! اضبطها أول.','bad');else if(T.on)setMsg(tm,'اشتغل ✓ لف الجهاز لين يصير الحرف A على تقاطع الشعرات (يصير أخضر)، بعدين 0 SET.');tRender()};
 $('t-0').onclick=()=>{if(!T.on)return setMsg(tm,'الجهاز مطفي.','bad');
   const a=aimed();if(T.face==='R')setMsg(tm,'تنبيه: حسب الطريقة ما نسوي 0 SET بعد القلب — صفّرت الحين وبتتغير قراءاتك.','bad');
