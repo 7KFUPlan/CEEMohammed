@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1e21,#eef0f2);--mut:light-dark(#5b6268,#a3abb2);--y:#15695A;--yd:light-dark(#15695A,#5eead4);--g:light-dark(#0A3A34,#15695A);--or:#c99a2e;--ok:light-dark(#0f8a4b,#3ecf86);--bad:light-dark(#c8102e,#ff5d6c);--card:light-dark(#f4f5f6,#1c1f22);--line:light-dark(#dcdfe2,#30353a);--lcd:#b8c3a3}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#EEF5F3,#EEF5F3);--ink:light-dark(#1b1e21,#eef0f2);--mut:light-dark(#5b6268,#a3abb2);--y:#15695A;--yd:light-dark(#15695A,#5eead4);--g:light-dark(#0A3A34,#15695A);--or:#c99a2e;--ok:light-dark(#0f8a4b,#3ecf86);--bad:light-dark(#c8102e,#ff5d6c);--card:#ffffff;--line:#D7E5E1;--lcd:#b8c3a3}
+
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .4em}
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 input{font:inherit;font-size:16px}
@@ -23,16 +23,31 @@ input{font:inherit;font-size:16px}
 <body>
 
 <style>
-header{background:linear-gradient(135deg,#0A3A34,#15695A);color:#fff}
-header h1{font-size:clamp(26px,5vw,44px)}
-header p{margin:0 0 14px;max-width:60ch}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600}
-.tabs button[aria-selected=true]{background:#fff;color:#0A3A34;border-color:#fff}
+header{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(140deg,#06302B,#0B4F46 55%,#127263);color:#fff;padding-block:52px 40px!important}
+header .lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5}
+header .lines path{fill:none;stroke:#5EEAD4;stroke-width:1.2;stroke-opacity:.35;stroke-dasharray:6 10;animation:flow 30s linear infinite}
+header .lines path:nth-child(even){stroke:#fff;animation-duration:42s;animation-direction:reverse}
+@keyframes flow{to{stroke-dashoffset:-800}}
+header h1{margin:0;font:700 clamp(40px,11vw,72px)/1.1 "IBM Plex Mono",ui-monospace,monospace;direction:ltr;text-align:right;letter-spacing:-.01em}
+header h1 .c{color:#5EEAD4}
+header .tl{margin:14px 0 0;font-size:clamp(19px,4.6vw,24px);font-weight:600}
+header p{margin:8px 0 26px;max-width:60ch;color:rgba(255,255,255,.78);font-weight:300;font-size:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:12px}
+.tabs button{min-height:48px;padding:10px 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:600;font-size:16px;transition:transform .2s,background .2s}
+.tabs button:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.tabs button[aria-selected=true]{background:#5EEAD4;color:#06302B;border-color:#5EEAD4;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.band h2{font-size:26px;display:flex;align-items:center;gap:12px}
+.view .band h2::before,section.view h2::before{content:"";width:12px;height:12px;background:#B4532A;flex:none}
 .note{font-size:13px;color:var(--mut)}
 </style>
-<header class="band"><div class="wrap">
-  <h1>محاكي اختبار العملي — مساحة</h1>
+<header class="band">
+  <svg class="lines" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-20 320C120 260 220 340 360 290S600 200 820 250"/><path d="M-20 270C140 210 240 290 380 240S620 150 820 200"/>
+    <path d="M-20 220C150 160 260 240 400 190S640 100 820 150"/><path d="M-20 170C160 110 280 190 420 140S660 50 820 100"/>
+    <path d="M-20 120C170 60 300 140 440 90S680 0 820 50"/><path d="M-20 370C110 310 200 390 340 340S580 250 820 300"/>
+  </svg><div class="wrap">
+  <h1><span class="c">Survey</span> Lab</h1>
+  <p class="tl">محاكي اختبار العملي — مساحة</p>
   <p>جرّب كل تجربة خطوة بخطوة قبل الاختبار: ضبط الفقاعة، التصويب، التصفير، الـHOLD، قلب العدسة، وقياس الخريطة.</p>
   <nav class="tabs" role="tablist">
     <button data-v="theo" role="tab">١ الزوايا (ثيودولايت)</button>
@@ -45,7 +60,7 @@ header p{margin:0 0 14px;max-width:60ch}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 24px rgba(6,48,43,.06)}
 .steps{margin:0;padding-inline-start:1.4em}.steps li{padding:4px 0;color:var(--mut)}
 .steps li.now{color:var(--ink);font-weight:700}.steps li.done{color:var(--ok);text-decoration:line-through}
 .msg{min-height:3.2em;padding:10px 12px;border-radius:10px;background:light-dark(#fff6dc,#33280f);border:1px solid var(--yd);font-size:15px}
@@ -53,7 +68,7 @@ header p{margin:0 0 14px;max-width:60ch}
 .btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.inst{background:light-dark(#e4f3f0,#123631);border:1px solid light-dark(#b9dcd5,#22403b);border-radius:22px;padding:14px;color:var(--ink)}
+.inst{background:#fff;border:1px solid var(--line);border-top:4px solid #127263;border-radius:22px;padding:16px;color:var(--ink);box-shadow:0 14px 30px rgba(6,48,43,.08)}
 .lcd{background:var(--lcd);color:#1d2416;border-radius:8px;padding:10px 12px;font:26px/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:flex;justify-content:space-between;align-items:center;border:3px solid #6b7062;min-height:60px}
 .lcd small{font-size:14px}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -87,7 +102,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 .bub{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
 .bub svg{width:120px;height:120px}
 .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.sb button{min-height:44px;border-radius:10px;border:1px solid light-dark(#9ccfc5,#2b5a53);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
+.sb button{min-height:44px;border-radius:10px;border:1px solid #9ccfc5;background:#F4FAF8;color:var(--ink);font-size:14px;font-weight:600}
 </style>
 
 <!-- ===== THEODOLITE ===== -->
@@ -107,9 +122,9 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
       <p class="note" style="text-align:center;margin:6px 0 2px">👆 اسحب داخل العدسة يمين/يسار عشان <b>تلف الجهاز</b>، أو استخدم الشريط تحت. لما تقرب من الحرف يثبت عليه لحاله.</p>
       <div class="strip" id="t-strip" title="اسحب الشريط عشان تلف بسرعة"><div class="ticks" id="t-ticks"></div><div class="ptr"></div></div>
       <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;margin:8px 0">
-        <button class="btn" data-r="-10" style="padding:8px 4px">◀ يسار 10°</button>
+        <button class="btn" data-r="-10" style="padding:8px 4px">◀ 10°</button>
         <button class="btn pri" id="t-go" style="padding:8px 4px">لف للهدف التالي ↻</button>
-        <button class="btn" data-r="10" style="padding:8px 4px">يمين 10° ▶</button>
+        <button class="btn" data-r="10" style="padding:8px 4px">10° ▶</button>
       </div>
       <label class="f" style="color:var(--ink)">اللفّة الأفقية (سحب سريع)
         <input type="range" id="t-rot" min="0" max="360" step="0.01" value="0" style="direction:ltr;min-height:44px;padding:0"></label>
@@ -140,7 +155,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 
 <!-- ===== MAP ===== -->
 <style>
-.kix{background:light-dark(#e4f3f0,#123631);border:1px solid light-dark(#b9dcd5,#22403b);border-radius:20px;padding:14px;color:#222}
+.kix{background:#fff;border:1px solid var(--line);border-top:4px solid #B4532A;box-shadow:0 14px 30px rgba(6,48,43,.08);border-radius:20px;padding:14px;color:#222}
 .kix .lcd{font-size:24px}
 .kk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
 .kk button{min-height:44px;border-radius:12px;border:0;background:#0A3A34;color:#fff;font-size:13px;font-weight:700}
