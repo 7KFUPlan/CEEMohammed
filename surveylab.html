@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكي العملي — CEEMohammed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1e21,#eef0f2);--mut:light-dark(#5b6268,#a3abb2);--y:#f5c400;--yd:light-dark(#d9a900,#f5c400);--g:light-dark(#2a2f34,#2a2f34);--or:#ff6a13;--ok:light-dark(#0f8a4b,#3ecf86);--bad:light-dark(#c8102e,#ff5d6c);--card:light-dark(#f4f5f6,#1c1f22);--line:light-dark(#dcdfe2,#30353a);--lcd:#b8c3a3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{font:inherit;font-size:16px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--y);color:#1b1e21}
+header h1{font-size:clamp(26px,5vw,44px)}
+header p{margin:0 0 14px;max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #1b1e21;background:transparent;color:#1b1e21;font-weight:600}
+.tabs button[aria-selected=true]{background:#1b1e21;color:var(--y)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>محاكي اختبار العملي — مساحة</h1>
+  <p>جرّب كل تجربة خطوة بخطوة قبل الاختبار: ضبط الفقاعة، التصويب، التصفير، الـHOLD، قلب العدسة، وقياس الخريطة.</p>
+  <nav class="tabs" role="tablist">
+    <button data-v="theo" role="tab">١ الزوايا (ثيودولايت)</button>
+    <button data-v="map" role="tab">٢ الخريطة</button>
+    <button data-v="level" role="tab">٣ الليفل والمسطرة</button>
+    <button data-v="theory" role="tab">٤ النظري والحسابات</button>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.steps{margin:0;padding-inline-start:1.4em}.steps li{padding:4px 0;color:var(--mut)}
+.steps li.now{color:var(--ink);font-weight:700}.steps li.done{color:var(--ok);text-decoration:line-through}
+.msg{min-height:3.2em;padding:10px 12px;border-radius:10px;background:light-dark(#fff8d6,#2b2610);border:1px solid var(--yd);font-size:15px}
+.msg.bad{background:light-dark(#ffe9ec,#2c1418);border-color:var(--bad)}.msg.good{background:light-dark(#e5f7ee,#10261b);border-color:var(--ok)}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inst{background:var(--y);border-radius:22px;padding:14px;color:#1b1e21;box-shadow:inset 0 -6px 0 #d9a900}
+.lcd{background:var(--lcd);color:#1d2416;border-radius:8px;padding:10px 12px;font:26px/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:flex;justify-content:space-between;align-items:center;border:3px solid #6b7062;min-height:60px}
+.lcd small{font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.keys button{min-height:46px;border-radius:12px;border:0;background:#3a4046;color:#fff;font-weight:700;font-size:15px}
+.keys button.pw{background:#2fa35a}.keys button.lt{background:#e9e3cf;color:#222}
+.eye{position:relative;aspect-ratio:1;max-width:300px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#e9eef0 0 60%,#c9d1d4 100%);border:12px solid #23272b;overflow:hidden}
+.eye .tgt{position:absolute;top:50%;width:54px;height:54px;margin:-27px 0 0;background:#fff;border:2px solid #222;display:grid;place-items:center;font:700 30px/1 system-ui;color:#111}
+.eye .ch,.eye .cv{position:absolute;background:#c8102e}.eye .ch{inset:50% 0 auto;height:2px}.eye .cv{inset:0 auto 0 50%;width:2px}
+.eye.hit .ch,.eye.hit .cv{background:#0f8a4b}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
+td.n{text-align:left;direction:ltr;white-space:nowrap;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;direction:ltr;text-align:left}
+.res{font:700 clamp(22px,4vw,30px)/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;color:var(--or)}
+</style>
+
+<style>
+.bub{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.bub svg{width:120px;height:120px}
+.sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sb button{min-height:44px;border-radius:10px;border:1px solid #1b1e21;background:#fff7cc;color:#1b1e21;font-size:14px;font-weight:600}
+</style>
+
+<!-- ===== THEODOLITE ===== -->
+<section class="view band" id="v-theo"><div class="wrap">
+  <h2>تجربة الزوايا — Topcon DT‑205</h2>
+  <p class="note">٣ أوراق على الجدار (A ثم B ثم C). القراءات بالدرجات° والدقائق′ والثواني″. الأهداف تتغير كل مرة تضغط «تجربة جديدة».</p>
+  <div class="grid two">
+    <div class="inst">
+      <div class="bub" style="margin-bottom:12px">
+        <svg viewBox="-60 -60 120 120" id="t-bsvg"></svg>
+        <div><b>١) الفقاعة (Circular bubble)</b>
+          <div class="sb" id="t-screws"></div></div>
+      </div>
+      <div class="eye" id="t-eye"><div class="ch"></div><div class="cv"></div></div>
+      <div class="row" style="justify-content:center;margin:10px 0">
+        <button class="btn" data-r="-3600">−1°</button><button class="btn" data-r="-300">−5′</button><button class="btn" data-r="-20">−20″</button>
+        <button class="btn" data-r="20">+20″</button><button class="btn" data-r="300">+5′</button><button class="btn" data-r="3600">+1°</button>
+      </div>
+      <label class="f" style="color:#1b1e21">لف الجهاز أفقياً (تقريبي)
+        <input type="range" id="t-rot" min="0" max="359.5" step="0.5" value="0" style="direction:ltr;min-height:44px;padding:0"></label>
+      <div class="lcd" id="t-lcd" style="margin-top:10px"><small id="t-lbl">HR</small><span id="t-val"></span><small id="t-flag"></small></div>
+      <div class="keys">
+        <button id="t-rl">R/L</button><button id="t-vp">V/%</button><button id="t-hold">HOLD</button>
+        <button class="lt" id="t-func">FUNC</button><button id="t-0">0 SET</button><button class="pw" id="t-pw">POWER</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="t-flip">اقلب العدسة (Face)</button>
+        <span>الوجه الحالي: <b id="t-face"></b></span>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>الخطوات</h3><ol class="steps" id="t-steps"></ol></div>
+      <div class="msg" id="t-msg" style="margin:12px 0"></div>
+      <div class="card">
+        <h3>جدول القراءات</h3>
+        <table><thead><tr><th>الهدف</th><th>Face Left</th><th>Face Right</th></tr></thead><tbody id="t-tab"></tbody></table>
+        <h3 style="margin-top:14px">الزوايا المحسوبة</h3>
+        <table><thead><tr><th>الزاوية</th><th>Left</th><th>Right</th><th>المتوسط</th></tr></thead><tbody id="t-ang"></tbody></table>
+        <p class="note">الزاوية = القراءة الثانية − الأولى (إذا طلعت سالبة نضيف 360°). المتوسط = (Left + Right) ÷ 2.</p>
+        <button class="btn" id="t-new">تجربة جديدة</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== MAP ===== -->
+<style>
+.kix{background:linear-gradient(160deg,#d8cbb6,#b9aa92);border-radius:20px;padding:14px;color:#222}
+.kix .lcd{font-size:24px}
+.kk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.kk button{min-height:44px;border-radius:12px;border:0;background:#111;color:#fff;font-size:13px;font-weight:700}
+.mapbox{position:relative;background:#cfe6f2;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:none}
+.mapbox canvas{display:block;width:100%;height:auto;touch-action:none}
+</style>
+<section class="view band" id="v-map"><div class="wrap">
+  <h2>تجربة الخريطة — جهاز قياس المسافات (KIX‑7)</h2>
+  <p class="note">الدولة في الخريطة مرسومة للتدريب فقط. مقياس الرسم مكتوب على الخريطة. حرّك إصبعك/الماوس على الحدود بعد START.</p>
+  <div class="grid two">
+    <div>
+      <div class="mapbox"><canvas id="m-cv" width="640" height="440"></canvas></div>
+      <p class="note">ابدأ من النقطة البرتقالية ولفّ على الحدود كاملة لين ترجع لها.</p>
+    </div>
+    <div>
+      <div class="kix">
+        <div class="lcd"><small id="m-mode"></small><span id="m-val"></span><small id="m-unit"></small></div>
+        <div class="kk" id="m-keys"></div>
+      </div>
+      <div class="msg" id="m-msg" style="margin:12px 0"></div>
+      <div class="card"><h3>الخطوات</h3><ol class="steps" id="m-steps"></ol>
+        <table style="margin-top:8px"><tbody id="m-tab"></tbody></table>
+        <button class="btn" id="m-reset" style="margin-top:8px">إعادة</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== LEVEL ===== -->
+<section class="view band" id="v-level"><div class="wrap">
+  <h2>تجربة الليفل — Sprinter ومسطرة القامة</h2>
+  <p class="note">ما عندنا صورة واضحة لأزرار جهاز Sprinter، فهذه محاكاة تقريبية للفكرة: فقاعة ← تشغيل ← تصويب ← فوكس ← قياس. تأكد من الطريقة مع دكتورك.</p>
+  <div class="grid two">
+    <div class="inst">
+      <div class="bub" style="margin-bottom:12px">
+        <svg viewBox="-60 -60 120 120" id="l-bsvg"></svg>
+        <div><b>١) اضبط الفقاعة</b><div class="sb" id="l-screws"></div></div>
+      </div>
+      <div class="eye" id="l-eye" style="background:#e9eef0"><svg id="l-staff" viewBox="0 0 200 200" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
+      <div class="row" style="margin:10px 0">
+        <button class="btn" id="l-bs">صوّب على القامة الخلفية BS</button>
+        <button class="btn" id="l-fs">صوّب على القامة الأمامية FS</button>
+      </div>
+      <label class="f" style="color:#1b1e21">الفوكس (البؤرة)<input type="range" id="l-foc" min="0" max="100" value="50" style="direction:ltr;padding:0"></label>
+      <div class="lcd" style="margin-top:10px"><small id="l-tag">—</small><span id="l-val"></span><small id="l-d"></small></div>
+      <div class="keys"><button class="pw" id="l-pw">ON/OFF</button><button id="l-meas">MEAS ▶</button><button class="lt" id="l-new">جديد</button></div>
+    </div>
+    <div>
+      <div class="msg" id="l-msg" style="margin-bottom:12px"></div>
+      <div class="card">
+        <h3>الحسابات (طريقة ارتفاع الجهاز HI)</h3>
+        <label class="f">منسوب النقطة A (RL معلوم) بالمتر<input id="l-rl" type="number" step="0.001" value="100.000"></label>
+        <table style="margin-top:8px"><tbody id="l-tab"></tbody></table>
+        <p class="note">HI = RL<sub>A</sub> + BS ،  RL<sub>B</sub> = HI − FS ،  فرق المنسوب Δh = BS − FS (موجب = طلوع Rise، سالب = نزول Fall).</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>تدريب قراءة المسطرة</h3>
+        <div class="row" style="align-items:stretch">
+          <svg id="p-staff" viewBox="0 0 200 200" style="width:200px;height:200px;background:#fff;border-radius:12px;border:1px solid var(--line)"></svg>
+          <div style="flex:1;display:grid;gap:8px;align-content:start">
+            <label class="f">قراءة الشعرة الوسطى (متر)<input id="p-in" type="number" step="0.001" placeholder="1.425"></label>
+            <div class="row"><button class="btn pri" id="p-chk">تحقق</button><button class="btn" id="p-new">قراءة ثانية</button></div>
+            <div id="p-res"></div>
+          </div>
+        </div>
+        <p class="note">الرقم على المسطرة بالديسيمتر: «14» = 1.4 م. كل مربع (سن الـE) = 1 سم، وتقدّر المليمترات بعينك. الخطان القصيران فوق وتحت هما شعرات الاستاديا: المسافة ≈ 100 × (العلوي − السفلي).</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== THEORY ===== -->
+<section class="view band" id="v-theory"><div class="wrap">
+  <h2>النظري والحسابات</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>المضلع بالقياس الطولي فقط (Experiment 2)</h3>
+      <p>نقيس من الركن A مسافة L على الضلعين ونحدد a₁ و a₂، ثم نقيس الوتر a₁a₂. من المثلث المتساوي الساقين:</p>
+      <p class="res" style="text-align:center">sin(α/2) = (a₁a₂ / 2) ÷ L</p>
+      <div class="row"><label class="f">L (م)<input id="c-L" type="number" step="0.01" value="5"></label>
+        <label class="f">a₁a₂ (م)<input id="c-c" type="number" step="0.01" value="7.07"></label></div>
+      <p>α = <span class="res" id="c-a"></span></p>
+      <p class="note">التحقق للمضلع المقفل: مجموع الزوايا الداخلية = (n − 2) × 180°. للمربع ABCD = 360°.</p>
+      <div class="row"><label class="f">عدد الأضلاع n<input id="c-n" type="number" value="4" min="3"></label></div>
+      <p>المجموع النظري = <span class="res" id="c-s"></span></p>
+    </div>
+    <div class="card">
+      <h3>المضلع المفتوح والمقفل (Quiz 2)</h3>
+      <ul>
+        <li><b>المقفل Closed:</b> يبدأ وينتهي بنفس النقطة (أو بنقطتين معلومتين)، فنقدر نتحقق من الخطأ: زوايا داخلية (n−2)×180°، خارجية (n+2)×180°.</li>
+        <li><b>المفتوح Open:</b> ما يرجع لنقطة معلومة، فما فيه تحقق ذاتي للخطأ.</li>
+        <li>الدقة النسبية = خطأ القفل ÷ طول المحيط = 1 : (المحيط ÷ الخطأ).</li>
+      </ul>
+      <p class="note">بحسب ملاحظة زميلتك: الكويز كان «مقفل»، والدكتورة كاتبة إن فيه مفتوح ومقفل — تأكد من دكتورك.</p>
+    </div>
+    <div class="card">
+      <h3>الكونتور — الشبكة من السكيل</h3>
+      <p>المسافة على الورق = المسافة الحقيقية ÷ المقياس.</p>
+      <div class="row"><label class="f">تباعد الشبكة الحقيقي (م)<input id="g-m" type="number" value="10"></label>
+        <label class="f">المقياس 1:<input id="g-s" type="number" value="500"></label></div>
+      <p>تباعد الشبكة على الورق = <span class="res" id="g-r"></span></p>
+    </div>
+    <div class="card">
+      <h3>الكونتور — الاستيفاء (Interpolation)</h3>
+      <p>بين نقطتين منسوبهم H₁ و H₂ والمسافة بينهم d، خط الكونتور Hc يبعد عن النقطة الأولى:</p>
+      <p class="res" style="text-align:center">x = d × (Hc − H₁) ÷ (H₂ − H₁)</p>
+      <div class="row"><label class="f">H₁<input id="i-1" type="number" step="0.01" value="12.4"></label>
+        <label class="f">H₂<input id="i-2" type="number" step="0.01" value="15.1"></label>
+        <label class="f">d (سم)<input id="i-d" type="number" step="0.1" value="2"></label>
+        <label class="f">Hc<input id="i-c" type="number" step="0.5" value="13"></label></div>
+      <p>x = <span class="res" id="i-r"></span></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px">المحتوى مبني على ملاحظات طالبة (مو متأكدة منها ١٠٠٪) وعلى الأساسيات العامة. راجع اللاب مانوال وتقاريرك للحسابات المطلوبة بالضبط.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const norm=s=>((s%1296000)+1296000)%1296000;
+const dms=s=>{s=norm(Math.round(s));return `${Math.floor(s/3600)}°${pad(Math.floor(s%3600/60))}′${pad(s%60)}″`};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const setMsg=(el,t,k='')=>{el.textContent=t;el.className='msg '+k};
+
+/* ---- tabs ---- */
+const views=['theo','map','level','theory'];
+function show(){const h=location.hash.slice(1);const v=views.includes(h)?h:'theo';
+  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+addEventListener('hashchange',show);show();
+
+/* ---- bubble component ---- */
+function Bubble(svg,box,onChange){
+  const st={x:Math.round(rnd(-14,14))||8,y:Math.round(rnd(-14,14))||-7};
+  const btns=[['١ و٢ معاً ◀',-1,0],['١ و٢ معاً ▶',1,0],['البرغي ٣ ▲',0,-1],['البرغي ٣ ▼',0,1]];
+  box.innerHTML=btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const [,dx,dy]=btns[b.dataset.i];st.x+=dx*2;st.y+=dy*2;draw();onChange()});
+  function draw(){const ok=st.ok();
+    svg.innerHTML=`<circle r="56" fill="#dfe9d0" stroke="#333" stroke-width="3"/><circle r="12" fill="none" stroke="#333" stroke-width="1.5"/>
+    <circle cx="${st.x*2.4}" cy="${st.y*2.4}" r="10" fill="${ok?'#7fd39b':'#fff'}" stroke="#333" opacity=".9"/>
+    <text y="52" text-anchor="middle" font-size="9" fill="#333">${ok?'مضبوطة ✓':'غير مضبوطة'}</text>`}
+  st.ok=()=>Math.abs(st.x)<2&&Math.abs(st.y)<2;
+  st.reset=()=>{st.x=Math.round(rnd(-14,14))|1;st.y=Math.round(rnd(-14,14))|1;draw()};
+  draw();return st;
+}
+
+/* ===== THEODOLITE ===== */
+const T={};const tm=$('t-msg');
+const tSteps=['اضبط الفقاعة بالنص','شغّل الجهاز POWER','صوّب على A ثم 0 SET','صوّب على B واضغط HOLD','صوّب على C واضغط HOLD','اقلب العدسة (Face Right)','صوّب على A واضغط HOLD (بدون 0 SET)','صوّب على B واضغط HOLD','صوّب على C واضغط HOLD'];
+const tb=Bubble($('t-bsvg'),$('t-screws'),()=>{tRender();if(tb.ok())setMsg(tm,'الفقاعة بالنص ✓ الحين شغّل الجهاز من POWER.','good')});
+function tNew(){
+  const a=Math.round(rnd(15,60)*180)*20,b=a+Math.round(rnd(40,80)*180)*20,c=b+Math.round(rnd(40,80)*180)*20;
+  Object.assign(T,{tg:[['A',a],['B',b],['C',c]],az:0,on:false,zero:0,face:'L',hl:false,v:false,hold:0,rec:{L:{},R:{}},zeroOn:null});
+  tb.reset();$('t-rot').value=0;setMsg(tm,'ابدأ بضبط الفقاعة: البرغيين ١ و٢ مع بعض بعكس الاتجاه، بعدين البرغي ٣.');tRender();
+}
+const raw=()=>T.az+(T.face==='R'?648000+8:0);
+const hr=()=>{const r=norm(raw()-T.zero);return T.hl?norm(1296000-r):r};
+const aimed=()=>T.tg.find(([,s])=>Math.abs(norm(T.az-s+648000)-648000)<=20);
+function tStep(){const L=T.rec.L,R=T.rec.R;
+  if(!tb.ok())return 0;if(!T.on)return 1;if(T.zeroOn!=='A')return 2;if(L.B==null)return 3;if(L.C==null)return 4;
+  if(T.face==='L')return 5;if(R.A==null)return 6;if(R.B==null)return 7;if(R.C==null)return 8;return 9}
+function tRender(){
+  const eye=$('t-eye');eye.querySelectorAll('.tgt').forEach(e=>e.remove());
+  const W=eye.clientWidth||280;
+  T.tg.forEach(([n,s])=>{const d=norm(s-T.az+648000)-648000;if(Math.abs(d)<4000){const e=document.createElement('div');e.className='tgt';e.textContent=n;
+    e.style.left=(W/2-27+d/3600*W*0.55)+'px';eye.appendChild(e)}});
+  eye.classList.toggle('hit',!!aimed());
+  $('t-face').textContent=T.face==='L'?'يسار (Left)':'يمين (Right)';
+  $('t-lbl').textContent=T.v?'V':(T.hl?'HL':'HR');
+  $('t-flag').textContent=T.hold?'HOLD':(T.on&&!tb.ok()?'TILT':'');
+  $('t-val').textContent=!T.on?'':T.v?dms(T.face==='L'?324080:971920):dms(hr());
+  const n=tStep();$('t-steps').innerHTML=tSteps.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}">${s}</li>`).join('');
+  $('t-tab').innerHTML=['A','B','C'].map(k=>`<tr><td>${k}</td><td class="n">${T.rec.L[k]!=null?dms(T.rec.L[k]):'—'}</td><td class="n">${T.rec.R[k]!=null?dms(T.rec.R[k]):'—'}</td></tr>`).join('');
+  const ang=(f,p,q)=>T.rec[f][p]!=null&&T.rec[f][q]!=null?norm(T.rec[f][q]-T.rec[f][p]):null;
+  $('t-ang').innerHTML=[['A','B'],['B','C'],['A','C']].map(([p,q])=>{const l=ang('L',p,q),r=ang('R',p,q);
+    return `<tr><td>${p}${q}</td><td class="n">${l!=null?dms(l):'—'}</td><td class="n">${r!=null?dms(r):'—'}</td><td class="n"><b>${l!=null&&r!=null?dms((l+r)/2):'—'}</b></td></tr>`}).join('');
+  if(n===9)setMsg(tm,'خلصت التجربة 👏 قارن زوايا Left و Right — المتوسط هو جوابك.','good');
+}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{T.az=norm(T.az+ +b.dataset.r);$('t-rot').value=Math.floor(T.az/1800)/2;tRender()});
+$('t-rot').oninput=e=>{T.az=Math.round(e.target.value*3600);tRender()};
+$('t-pw').onclick=()=>{T.on=!T.on;T.v=false;if(T.on&&!tb.ok())setMsg(tm,'شغّلته والفقاعة مو بالنص! اضبطها أول.','bad');else if(T.on)setMsg(tm,'اشتغل ✓ لف الجهاز لين يصير الحرف A على تقاطع الشعرات (يصير أخضر)، بعدين 0 SET.');tRender()};
+$('t-0').onclick=()=>{if(!T.on)return setMsg(tm,'الجهاز مطفي.','bad');
+  const a=aimed();if(T.face==='R')setMsg(tm,'تنبيه: حسب الطريقة ما نسوي 0 SET بعد القلب — صفّرت الحين وبتتغير قراءاتك.','bad');
+  T.zero=raw();T.zeroOn=a?a[0]:'?';T.rec={L:{},R:{}};if(T.face==='L'&&a&&a[0]==='A'){T.rec.L.A=hr();setMsg(tm,'تم التصفير على A ✓ (القراءة 0°00′00″). روح للحرف B.','good')}
+  else if(T.face==='L')setMsg(tm,'صفّرت بس مو على A! صوّب على A بالضبط وأعد 0 SET.','bad');tRender()};
+$('t-hold').onclick=()=>{if(!T.on)return setMsg(tm,'الجهاز مطفي.','bad');if(!tb.ok())return setMsg(tm,'الفقاعة مو بالنص.','bad');
+  const a=aimed();if(!a)return setMsg(tm,'ما أنت مصوّب على أي حرف. استخدم ±20″ لين تصير الشعرات خضراء.','bad');
+  if(T.zeroOn!=='A')return setMsg(tm,'لازم تصفّر على A أول (0 SET).','bad');
+  T.rec[T.face][a[0]]=hr();T.hold=1;setTimeout(()=>{T.hold=0;tRender()},900);
+  setMsg(tm,`سجلت ${a[0]} = ${dms(hr())}${T.hl?' — انتبه الجهاز على HL!':''}`,T.hl?'bad':'good');tRender()};
+$('t-flip').onclick=()=>{if(T.face==='L'&&T.rec.L.C==null)setMsg(tm,'عادةً تخلص A وB وC بوجه Left قبل القلب.','bad');else setMsg(tm,'قلبت العدسة ✓ الحين Face Right. القراءات بتزيد تقريباً 180°. لا تطفي ولا تصفّر.','good');
+  T.face=T.face==='L'?'R':'L';tRender()};
+$('t-rl').onclick=()=>{T.hl=!T.hl;setMsg(tm,T.hl?'صار HL (مع عقارب الساعة معكوس). رجّعه HR.':'HR ✓ (القياس مع عقارب الساعة).',T.hl?'bad':'');tRender()};
+$('t-vp').onclick=()=>{T.v=!T.v;tRender()};
+$('t-func').onclick=()=>setMsg(tm,'FUNC للوظائف الإضافية — ما نحتاجه بهذي التجربة.');
+$('t-new').onclick=tNew;addEventListener('resize',()=>T.tg&&tRender());
+tNew();
+
+/* ===== MAP ===== */
+const cv=$('m-cv'),cx=cv.getContext('2d'),M={};const mm=$('m-msg');
+const poly=[[120,120],[190,80],[260,105],[330,70],[420,95],[500,150],[530,230],[490,300],[520,360],[430,385],[350,350],[270,380],[190,345],[150,280],[95,230]];
+const PXCM=40;const units=['cm','m','km'];
+const perim=poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
+const mSteps=['شغّل من ON/C','غيّر الوحدة من UNIT لين تصير km','اضغط SCALE واكتب الرقم 2000000 ثم SCALE','حط الجهاز على نقطة البداية واضغط START','امشِ على الحدود واضغط END (المرة ١)','المرة ٢: START ← لف ← END','المرة ٣: START ← لف ← END','اضغط AVER للمتوسط'];
+function mNew(){Object.assign(M,{on:false,u:0,sc:1,ent:null,tr:false,len:0,runs:[],path:[],avg:null,down:false});setMsg(mm,'شغّل الجهاز من ON/C.');mDraw();mRender()}
+const conv=px=>{const cm=px/PXCM*M.sc;return [cm,cm/100,cm/1e5][M.u]};
+const fmt=v=>v>=1000?v.toFixed(1):v>=10?v.toFixed(2):v.toFixed(3);
+function mStep(){if(!M.on)return 0;if(M.u!==2)return 1;if(M.sc===1||M.ent!=null)return 2;if(M.avg!=null)return 8;if(M.runs.length>=3)return 7;return M.tr?4+M.runs.length:(M.runs.length?4+M.runs.length:3)}
+function mRender(){
+  $('m-mode').textContent=!M.on?'':M.ent!=null?'SCL 1:':M.avg!=null?'AVER':M.tr?'RUN':`n=${M.runs.length}`;
+  $('m-unit').textContent=M.on?units[M.u]:'';
+  $('m-val').textContent=!M.on?'':M.ent!=null?(M.ent||'0'):M.avg!=null?fmt(M.avg):fmt(conv(M.len));
+  const n=mStep();$('m-steps').innerHTML=mSteps.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}">${s}</li>`).join('');
+  $('m-tab').innerHTML=M.runs.map((r,i)=>`<tr><td>القياس ${i+1}</td><td class="n">${fmt(r)} ${units[M.u]}</td></tr>`).join('')+
+   (M.avg!=null?`<tr><td><b>المتوسط</b></td><td class="n"><b>${fmt(M.avg)} ${units[M.u]}</b></td></tr><tr><td>المحيط الصحيح</td><td class="n">${fmt(conv(perim))} ${units[M.u]}</td></tr>`:'');
+}
+function mDraw(){cx.clearRect(0,0,640,440);cx.fillStyle='#cfe6f2';cx.fillRect(0,0,640,440);
+  cx.strokeStyle='rgba(0,80,140,.15)';for(let i=0;i<640;i+=80){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,440);cx.stroke()}for(let i=0;i<440;i+=80){cx.beginPath();cx.moveTo(0,i);cx.lineTo(640,i);cx.stroke()}
+  cx.beginPath();poly.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath();cx.fillStyle='#f3d9a4';cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#7a4b12';cx.stroke();
+  cx.fillStyle='#7a4b12';cx.font='bold 22px system-ui';cx.textAlign='center';cx.fillText('دولة التدريب',320,240);
+  cx.font='15px system-ui';cx.fillStyle='#1b1e21';cx.fillText('Scale 1 : 2,000,000',540,425);
+  cx.fillStyle='#ff6a13';cx.beginPath();cx.arc(...poly[0],9,0,7);cx.fill();
+  if(M.path.length>1){cx.beginPath();M.path.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.strokeStyle='#c8102e';cx.lineWidth=3;cx.stroke()}}
+const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*440/r.height]};
+cv.onpointerdown=e=>{if(!M.tr){setMsg(mm,M.on?'اضغط START أول.':'الجهاز مطفي.','bad');return}cv.setPointerCapture(e.pointerId);M.down=true;
+  const p=pos(e);if(!M.path.length&&Math.hypot(p[0]-poly[0][0],p[1]-poly[0][1])>30)setMsg(mm,'ابدأ من النقطة البرتقالية بالضبط!','bad');M.path.push(p);mDraw()};
+cv.onpointermove=e=>{if(!M.down||!M.tr)return;const p=pos(e),l=M.path[M.path.length-1];if(l)M.len+=Math.hypot(p[0]-l[0],p[1]-l[1]);M.path.push(p);mDraw();mRender()};
+cv.onpointerup=cv.onpointercancel=()=>{M.down=false};
+const mk={
+ 'ON/C':()=>{if(!M.on){M.on=true;setMsg(mm,'اشتغل ✓ الوحدة الحين cm — اضغط UNIT لين تصير km.')}else{M.len=0;M.ent=null;setMsg(mm,'مسح (Clear).')}},
+ 'OFF':()=>{M.on=false;M.tr=false},
+ 'UNIT':()=>{M.u=(M.u+1)%3;setMsg(mm,M.u===2?'km ✓ الحين SCALE.':'اضغط UNIT مرة ثانية.',M.u===2?'good':'')},
+ 'SCALE':()=>{if(M.ent==null){M.ent='';setMsg(mm,'اكتب رقم المقياس من الخريطة (2000000) ثم اضغط SCALE للتأكيد.')}
+   else{const v=+M.ent;M.ent=null;if(v>0){M.sc=v;setMsg(mm,`المقياس 1:${v.toLocaleString('en')} ✓${v!==2000000?' — انتبه ما يطابق الخريطة!':''} حط الجهاز على نقطة البداية واضغط START.`,v===2000000?'good':'bad')}}},
+ 'START':()=>{if(M.sc===1)return setMsg(mm,'دخّل المقياس أول.','bad');if(M.runs.length>=3)return setMsg(mm,'خلصت ٣ مرات — اضغط AVER.','bad');
+   M.tr=true;M.len=0;M.path=[];M.avg=null;mDraw();setMsg(mm,`المرة ${M.runs.length+1}: لف على الحدود بدقة لين ترجع للنقطة البرتقالية ثم END.`)},
+ 'END':()=>{if(!M.tr)return;const l=M.path[M.path.length-1];M.tr=false;const v=conv(M.len);M.runs.push(v);
+   const back=l&&Math.hypot(l[0]-poly[0][0],l[1]-poly[0][1])<30;setMsg(mm,`سجل القياس ${M.runs.length}: ${fmt(v)} ${units[M.u]}${back?'':' — ما رجعت لنقطة البداية!'}${M.runs.length<3?' — START للمرة الجاية.':' — اضغط AVER.'}`,back?'good':'bad')},
+ 'AVER':()=>{if(!M.runs.length)return setMsg(mm,'ما فيه قياسات.','bad');M.avg=M.runs.reduce((a,b)=>a+b,0)/M.runs.length;const e=Math.abs(M.avg-conv(perim))/conv(perim)*100;
+   setMsg(mm,`المتوسط ${fmt(M.avg)} ${units[M.u]} (الفرق عن المحيط الصحيح ${e.toFixed(1)}%)`,'good')},
+ 'HOLD':()=>setMsg(mm,'HOLD يوقف العداد مؤقتاً — ما نحتاجه هنا.'),'D-SCL':()=>setMsg(mm,'D-SCL لمقياس مختلف بالاتجاهين — ما نحتاجه.'),'SF ?':()=>setMsg(mm,'SF? يعرض المقياس المدخل: 1:'+M.sc.toLocaleString('en')),'m⇄ft':()=>setMsg(mm,'تحويل متر/قدم — لا تلمسه.')
+};
+const mOrder=['START','HOLD','END','AVER','7','8','9','m⇄ft','4','5','6','UNIT','1','2','3','SCALE','0','.','D-SCL','SF ?','ON/C','OFF'];
+$('m-keys').innerHTML=mOrder.map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('m-keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(!M.on&&k!=='ON/C')return setMsg(mm,'الجهاز مطفي — ON/C.','bad');
+  if(/^[0-9.]$/.test(k)){if(M.ent!=null)M.ent+=k;else setMsg(mm,'الأرقام تنكتب بعد SCALE.');}else mk[k]();mRender()};
+$('m-reset').onclick=mNew;mNew();
+
+/* ===== STAFF drawer ===== */
+function staff(svg,r,blur,dist){const ppm=400,top=r+0.25,cy=100;let g='';
+  for(let c=Math.floor((r-0.27)*100);c<=Math.ceil(top*100);c++){const y=cy-(c/100-r)*ppm,col=Math.floor(c/100)%2?'#c8102e':'#111',m=((c%10)+10)%10;
+    if(m<5){g+=`<rect x="70" y="${y-4}" width="10" height="4" fill="${col}"/>`;if(m%2===0)g+=`<rect x="80" y="${y-4}" width="24" height="4" fill="${col}"/>`}
+    else{g+=`<rect x="118" y="${y-4}" width="10" height="4" fill="${col}"/>`;if(m%2===1)g+=`<rect x="104" y="${y-4}" width="14" height="4" fill="${col}"/>`}
+    if(m===0)g+=`<text x="150" y="${y-2}" font-size="20" font-weight="700" fill="${col}" font-family="system-ui">${c/10}</text>`}
+  const st=dist?dist/200*ppm:0;
+  svg.innerHTML=`<rect x="60" y="0" width="120" height="200" fill="#fdfcf6"/><g style="filter:blur(${blur||0}px)">${g}</g>
+   <line x1="0" x2="200" y1="${cy}" y2="${cy}" stroke="#0a6" stroke-width="1"/><line x1="100" x2="100" y1="0" y2="200" stroke="#0a6" stroke-width="1"/>
+   ${st?`<line x1="85" x2="115" y1="${cy-st}" y2="${cy-st}" stroke="#0a6"/><line x1="85" x2="115" y1="${cy+st}" y2="${cy+st}" stroke="#0a6"/>`:''}`}
+
+/* ===== LEVEL ===== */
+const L={};const lm=$('l-msg');
+const lb=Bubble($('l-bsvg'),$('l-screws'),()=>{if(lb.ok())setMsg(lm,'الفقاعة بالنص ✓ شغّل الجهاز.','good')});
+function lNew(){Object.assign(L,{on:false,aim:null,S:{BS:{r:+rnd(1.2,1.9).toFixed(4),d:+rnd(12,30).toFixed(2)},FS:{r:+rnd(0.8,2.4).toFixed(4),d:+rnd(12,30).toFixed(2)}},rec:{},shown:null});
+  lb.reset();setMsg(lm,'اضبط الفقاعة أول قبل كل شي.');lRender()}
+const fTarget=d=>Math.round((d-10)/22*80+10);
+function lRender(){const s=L.aim&&L.S[L.aim];const blur=s?Math.abs(+$('l-foc').value-fTarget(s.d))/7:0;
+  if(s)staff($('l-staff'),s.r,blur,s.d);else $('l-staff').innerHTML='<text x="100" y="105" text-anchor="middle" font-size="12" fill="#555">وجّه الجهاز على قامة</text>';
+  $('l-tag').textContent=L.on?(L.shown?L.shown[0]:'READY'):'';$('l-val').textContent=L.on&&L.shown?L.shown[1].toFixed(4)+' m':'';$('l-d').textContent=L.on&&L.shown?'D '+L.shown[2].toFixed(2):'';
+  const rl=+$('l-rl').value,bs=L.rec.BS,fs=L.rec.FS,hi=bs!=null?rl+bs:null;
+  $('l-tab').innerHTML=`<tr><td>BS (خلفية)</td><td class="n">${bs!=null?bs.toFixed(4):'—'}</td></tr><tr><td>FS (أمامية)</td><td class="n">${fs!=null?fs.toFixed(4):'—'}</td></tr>
+   <tr><td>HI</td><td class="n">${hi!=null?hi.toFixed(4):'—'}</td></tr><tr><td>Δh = BS − FS</td><td class="n">${bs!=null&&fs!=null?(bs-fs).toFixed(4):'—'}</td></tr>
+   <tr><td><b>RL B</b></td><td class="n"><b>${hi!=null&&fs!=null?(hi-fs).toFixed(4):'—'}</b></td></tr>`;
+  return blur}
+$('l-pw').onclick=()=>{L.on=!L.on;L.shown=null;if(L.on)setMsg(lm,lb.ok()?'اشتغل ✓ وجّه على القامة الخلفية BS وظبط الفوكس لين تصير المسطرة واضحة.':'اشتغل بس الفقاعة مو بالنص!',lb.ok()?'':'bad');lRender()};
+$('l-bs').onclick=()=>{L.aim='BS';lRender();setMsg(lm,'تصوّب على BS — ظبط الفوكس.')};$('l-fs').onclick=()=>{L.aim='FS';lRender();setMsg(lm,'تصوّب على FS — ظبط الفوكس.')};
+$('l-foc').oninput=()=>lRender();$('l-rl').oninput=()=>lRender();
+$('l-meas').onclick=()=>{if(!L.on)return setMsg(lm,'الجهاز مطفي.','bad');if(!lb.ok())return setMsg(lm,'الجهاز مو مستوي — اضبط الفقاعة.','bad');if(!L.aim)return setMsg(lm,'وجّه على قامة أول.','bad');
+  const b=lRender();if(b>1.2){L.shown=null;lRender();return setMsg(lm,'E: الصورة مو واضحة — ظبط الفوكس.','bad')}
+  const s=L.S[L.aim],v=+(s.r+rnd(-0.0003,0.0003)).toFixed(4);L.rec[L.aim]=v;L.shown=[L.aim,v,s.d];lRender();
+  setMsg(lm,`${L.aim} = ${v.toFixed(4)} م ، المسافة ${s.d.toFixed(2)} م ✓ تأكد إنها قريبة من قراءة عينك للمسطرة.`,'good')};
+$('l-new').onclick=lNew;lNew();
+
+/* staff practice */
+let pr;function pNew(){pr=+rnd(0.6,3.9).toFixed(3);staff($('p-staff'),pr,0,+rnd(10,40).toFixed(1));$('p-in').value='';$('p-res').textContent=''}
+$('p-chk').onclick=()=>{const v=+$('p-in').value,d=Math.abs(v-pr)*1000;$('p-res').innerHTML=d<=3?`<b style="color:var(--ok)">صح ✓ (${pr.toFixed(3)})</b>`:`<b style="color:var(--bad)">الجواب ${pr.toFixed(3)} م — فرقك ${d.toFixed(0)} مم</b>`};
+$('p-new').onclick=pNew;pNew();
+
+/* ===== THEORY calcs ===== */
+const calc=()=>{const L=+$('c-L').value,c=+$('c-c').value,x=c/2/L;$('c-a').textContent=x>0&&x<=1?dms(2*Math.asin(x)*180/Math.PI*3600):'—';
+  const n=+$('c-n').value;$('c-s').textContent=n>=3?((n-2)*180)+'°':'—';
+  const gm=+$('g-m').value,gs=+$('g-s').value;$('g-r').textContent=gs?(gm*100/gs).toFixed(2)+' cm':'—';
+  const h1=+$('i-1').value,h2=+$('i-2').value,d=+$('i-d').value,hc=+$('i-c').value;$('i-r').textContent=h2!==h1?(d*(hc-h1)/(h2-h1)).toFixed(2)+' cm':'—'};
+document.querySelectorAll('#v-theory input').forEach(i=>i.oninput=calc);calc();
+}
+</script>
+</body>
+</html>
