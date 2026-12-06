@@ -38,7 +38,6 @@ header p{margin:0 0 14px;max-width:60ch}
     <button data-v="theo" role="tab">١ الزوايا (ثيودولايت)</button>
     <button data-v="map" role="tab">٢ الخريطة</button>
     <button data-v="level" role="tab">٣ الليفل والمسطرة</button>
-    <button data-v="theory" role="tab">٤ النظري والحسابات</button>
   </nav>
 </div></header>
 
@@ -189,6 +188,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
       <div class="keys"><button class="pw" id="l-pw">ON/OFF</button><button id="l-meas">MEAS ▶</button><button class="lt" id="l-new">جديد</button></div>
     </div>
     <div>
+      <div class="card" style="margin-bottom:12px"><h3>الخطوات</h3><ol class="steps" id="l-steps"></ol></div>
       <div class="msg" id="l-msg" style="margin-bottom:12px"></div>
       <div class="card">
         <h3>الحسابات (طريقة ارتفاع الجهاز HI)</h3>
@@ -212,50 +212,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
   </div>
 </div></section>
 
-<!-- ===== THEORY ===== -->
-<section class="view band" id="v-theory"><div class="wrap">
-  <h2>النظري والحسابات</h2>
-  <div class="grid two">
-    <div class="card">
-      <h3>المضلع بالقياس الطولي فقط (Experiment 2)</h3>
-      <p>نقيس من الركن A مسافة L على الضلعين ونحدد a₁ و a₂، ثم نقيس الوتر a₁a₂. من المثلث المتساوي الساقين:</p>
-      <p class="res" style="text-align:center">sin(α/2) = (a₁a₂ / 2) ÷ L</p>
-      <div class="row"><label class="f">L (م)<input id="c-L" type="number" step="0.01" value="5"></label>
-        <label class="f">a₁a₂ (م)<input id="c-c" type="number" step="0.01" value="7.07"></label></div>
-      <p>α = <span class="res" id="c-a"></span></p>
-      <p class="note">التحقق للمضلع المقفل: مجموع الزوايا الداخلية = (n − 2) × 180°. للمربع ABCD = 360°.</p>
-      <div class="row"><label class="f">عدد الأضلاع n<input id="c-n" type="number" value="4" min="3"></label></div>
-      <p>المجموع النظري = <span class="res" id="c-s"></span></p>
-    </div>
-    <div class="card">
-      <h3>المضلع المفتوح والمقفل (Quiz 2)</h3>
-      <ul>
-        <li><b>المقفل Closed:</b> يبدأ وينتهي بنفس النقطة (أو بنقطتين معلومتين)، فنقدر نتحقق من الخطأ: زوايا داخلية (n−2)×180°، خارجية (n+2)×180°.</li>
-        <li><b>المفتوح Open:</b> ما يرجع لنقطة معلومة، فما فيه تحقق ذاتي للخطأ.</li>
-        <li>الدقة النسبية = خطأ القفل ÷ طول المحيط = 1 : (المحيط ÷ الخطأ).</li>
-      </ul>
-      <p class="note">بحسب ملاحظة زميلتك: الكويز كان «مقفل»، والدكتورة كاتبة إن فيه مفتوح ومقفل — تأكد من دكتورك.</p>
-    </div>
-    <div class="card">
-      <h3>الكونتور — الشبكة من السكيل</h3>
-      <p>المسافة على الورق = المسافة الحقيقية ÷ المقياس.</p>
-      <div class="row"><label class="f">تباعد الشبكة الحقيقي (م)<input id="g-m" type="number" value="10"></label>
-        <label class="f">المقياس 1:<input id="g-s" type="number" value="500"></label></div>
-      <p>تباعد الشبكة على الورق = <span class="res" id="g-r"></span></p>
-    </div>
-    <div class="card">
-      <h3>الكونتور — الاستيفاء (Interpolation)</h3>
-      <p>بين نقطتين منسوبهم H₁ و H₂ والمسافة بينهم d، خط الكونتور Hc يبعد عن النقطة الأولى:</p>
-      <p class="res" style="text-align:center">x = d × (Hc − H₁) ÷ (H₂ − H₁)</p>
-      <div class="row"><label class="f">H₁<input id="i-1" type="number" step="0.01" value="12.4"></label>
-        <label class="f">H₂<input id="i-2" type="number" step="0.01" value="15.1"></label>
-        <label class="f">d (سم)<input id="i-d" type="number" step="0.1" value="2"></label>
-        <label class="f">Hc<input id="i-c" type="number" step="0.5" value="13"></label></div>
-      <p>x = <span class="res" id="i-r"></span></p>
-    </div>
-  </div>
-  <p class="note" style="margin-top:16px">المحتوى مبني على ملاحظات طالبة (مو متأكدة منها ١٠٠٪) وعلى الأساسيات العامة. راجع اللاب مانوال وتقاريرك للحسابات المطلوبة بالضبط.</p>
-</div></section>
+
 
 <script>
 {
@@ -267,7 +224,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const setMsg=(el,t,k='')=>{el.textContent=t;el.className='msg '+k};
 
 /* ---- tabs ---- */
-const views=['theo','map','level','theory'];
+const views=['theo','map','level'];
 function show(){const h=location.hash.slice(1);const v=views.includes(h)?h:'theo';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));}
@@ -434,10 +391,15 @@ function staff(svg,r,blur,dist){const ppm=400,top=r+0.25,cy=100;let g='';
 
 /* ===== LEVEL ===== */
 const L={};const lm=$('l-msg');
-const lb=Bubble($('l-bsvg'),$('l-screws'),()=>{if(lb.ok())setMsg(lm,'الفقاعة بالنص ✓ شغّل الجهاز.','good')});
+const lb=Bubble($('l-bsvg'),$('l-screws'),()=>{lRender();if(lb.ok())setMsg(lm,'الفقاعة بالنص ✓ شغّل الجهاز.','good')});
 function lNew(){Object.assign(L,{on:false,aim:null,S:{BS:{r:+rnd(1.2,1.9).toFixed(4),d:+rnd(12,30).toFixed(2)},FS:{r:+rnd(0.8,2.4).toFixed(4),d:+rnd(12,30).toFixed(2)}},rec:{},shown:null});
   lb.reset();setMsg(lm,'اضبط الفقاعة أول قبل كل شي.');lRender()}
 const fTarget=d=>Math.round((d-10)/22*80+10);
+const lSteps=['اضبط الفقاعة بالنص (البراغي ١ و٢ مع بعض، بعدين ٣)','شغّل الجهاز ON/OFF','صوّب على القامة الخلفية BS','ظبط الفوكس لين تصير المسطرة واضحة','اضغط MEAS ▶ وسجّل قراءة BS','صوّب على القامة الأمامية FS','ظبط الفوكس مرة ثانية','اضغط MEAS ▶ وسجّل قراءة FS','شوف الحسابات: HI = RL + BS ثم RL B = HI − FS'];
+function lStep(blur){if(!lb.ok())return 0;if(!L.on)return 1;
+  if(L.rec.BS==null){if(L.aim!=='BS')return 2;return blur>1.2?3:4}
+  if(L.rec.FS==null){if(L.aim!=='FS')return 5;return blur>1.2?6:7}
+  return 9}
 function lRender(){const s=L.aim&&L.S[L.aim];const blur=s?Math.abs(+$('l-foc').value-fTarget(s.d))/7:0;
   if(s)staff($('l-staff'),s.r,blur,s.d);else $('l-staff').innerHTML='<text x="100" y="105" text-anchor="middle" font-size="12" fill="#555">وجّه الجهاز على قامة</text>';
   $('l-tag').textContent=L.on?(L.shown?L.shown[0]:'READY'):'';$('l-val').textContent=L.on&&L.shown?L.shown[1].toFixed(4)+' m':'';$('l-d').textContent=L.on&&L.shown?'D '+L.shown[2].toFixed(2):'';
@@ -445,6 +407,7 @@ function lRender(){const s=L.aim&&L.S[L.aim];const blur=s?Math.abs(+$('l-foc').v
   $('l-tab').innerHTML=`<tr><td>BS (خلفية)</td><td class="n">${bs!=null?bs.toFixed(4):'—'}</td></tr><tr><td>FS (أمامية)</td><td class="n">${fs!=null?fs.toFixed(4):'—'}</td></tr>
    <tr><td>HI</td><td class="n">${hi!=null?hi.toFixed(4):'—'}</td></tr><tr><td>Δh = BS − FS</td><td class="n">${bs!=null&&fs!=null?(bs-fs).toFixed(4):'—'}</td></tr>
    <tr><td><b>RL B</b></td><td class="n"><b>${hi!=null&&fs!=null?(hi-fs).toFixed(4):'—'}</b></td></tr>`;
+  const n=lStep(blur);$('l-steps').innerHTML=lSteps.map((t,i)=>`<li class="${i<n?'done':i===n?'now':''}">${t}</li>`).join('');
   return blur}
 $('l-pw').onclick=()=>{L.on=!L.on;L.shown=null;if(L.on)setMsg(lm,lb.ok()?'اشتغل ✓ وجّه على القامة الخلفية BS وظبط الفوكس لين تصير المسطرة واضحة.':'اشتغل بس الفقاعة مو بالنص!',lb.ok()?'':'bad');lRender()};
 $('l-bs').onclick=()=>{L.aim='BS';lRender();setMsg(lm,'تصوّب على BS — ظبط الفوكس.')};$('l-fs').onclick=()=>{L.aim='FS';lRender();setMsg(lm,'تصوّب على FS — ظبط الفوكس.')};
@@ -460,12 +423,6 @@ let pr;function pNew(){pr=+rnd(0.6,3.9).toFixed(3);staff($('p-staff'),pr,0,+rnd(
 $('p-chk').onclick=()=>{const v=+$('p-in').value,d=Math.abs(v-pr)*1000;$('p-res').innerHTML=d<=3?`<b style="color:var(--ok)">صح ✓ (${pr.toFixed(3)})</b>`:`<b style="color:var(--bad)">الجواب ${pr.toFixed(3)} م — فرقك ${d.toFixed(0)} مم</b>`};
 $('p-new').onclick=pNew;pNew();
 
-/* ===== THEORY calcs ===== */
-const calc=()=>{const L=+$('c-L').value,c=+$('c-c').value,x=c/2/L;$('c-a').textContent=x>0&&x<=1?dms(2*Math.asin(x)*180/Math.PI*3600):'—';
-  const n=+$('c-n').value;$('c-s').textContent=n>=3?((n-2)*180)+'°':'—';
-  const gm=+$('g-m').value,gs=+$('g-s').value;$('g-r').textContent=gs?(gm*100/gs).toFixed(2)+' cm':'—';
-  const h1=+$('i-1').value,h2=+$('i-2').value,d=+$('i-d').value,hc=+$('i-c').value;$('i-r').textContent=h2!==h1?(d*(hc-h1)/(h2-h1)).toFixed(2)+' cm':'—'};
-document.querySelectorAll('#v-theory input').forEach(i=>i.oninput=calc);calc();
 }
 </script>
 </body>
