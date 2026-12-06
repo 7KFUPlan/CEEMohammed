@@ -53,12 +53,9 @@ iframe{display:block;width:100%;height:100%;border:0}
   <nav class="menu" id="menu" hidden>
     <a href="#home" data-page="home"><span class="num"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></span><span><b>الرئيسية</b><small>CEEMohammed</small></span></a>
     <h2>اختر المادة</h2>
-    <a href="#statics" data-page="statics"><span class="num">1</span><span><b>ستاتيك</b><small>Statics — تدريب الميد</small></span></a>
-    <a href="#contour" data-page="contour"><span class="num">2</span><span><b>GPS الكنتور</b><small>CEE 272 — خطوط الكنتور</small></span></a>
-    <a href="#gps2" data-page="gps2"><span class="num">2</span><span><b>GPS كويز 2</b><small>مضلع رباعي — Traverse</small></span></a>
-    <a href="#surveylab" data-page="surveylab"><span class="num">2</span><span><b>محاكي العملي</b><small>ثيودولايت، خريطة، ليفل</small></span></a>
-    <a href="#multi" data-page="multi"><span class="num">3</span><span><b>مالتي</b><small>Calculus — Chapter 14</small></span></a>
-    <a href="#geology" data-page="geology"><span class="num">4</span><span><b>جيولوجيا</b><small>CEE 101 — Quiz Prep Ch 1–5</small></span></a>
+    <a href="#statics" data-page="statics"><span class="num">1</span><span><b>ستاتيك</b><small>تدريب الميد، الحاسبة، النوت</small></span></a>
+    <a href="#gps" data-page="gps"><span class="num">2</span><span><b>GPS</b><small>الكنتور، كويز 2، محاكي العملي</small></span></a>
+    <a href="#geology" data-page="geology"><span class="num">3</span><span><b>جيولوجيا</b><small>التعاريف، الاختيارات، صح أو خطأ</small></span></a>
     <h2>أدوات</h2>
     <a href="#notes" data-page="notes"><span class="num"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.4L16.4 4.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8z"/></svg></span><span><b>النوت</b><small>دفتر تكتب فيه بالقلم وتحفظه</small></span></a>
     <a href="#calc" data-page="calc"><span class="num"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h1M12 11.5h1M15.5 11.5h0M8.5 15h1M12 15h1M15.5 15v2"/></svg></span><span><b>الحاسبة</b><small>علمية: معادلات، مصفوفات، متجهات</small></span></a>
@@ -70,8 +67,12 @@ iframe{display:block;width:100%;height:100%;border:0}
 
 <script>
 (function(){
-  var V="27";
-  var PAGES={home:{src:"home.html",name:"الرئيسية"},statics:{src:"statics.html",name:"ستاتيك"},contour:{src:"contour.html",name:"GPS الكنتور"},gps2:{src:"gps2.html",name:"GPS كويز 2"},surveylab:{src:"surveylab.html",name:"محاكي العملي"},multi:{src:"multi.html",name:"مالتي"},geology:{src:"geology.html",name:"جيولوجيا"},notes:{src:"notes.html",name:"النوت"},calc:{src:"calc.html",name:"الحاسبة"}};
+  var V="28";
+  var PAGES={home:{src:"home.html",name:"الرئيسية"},
+    statics:{src:"hub-statics.html",name:"ستاتيك"},staticsdrill:{src:"statics.html",name:"ستاتيك",sec:"statics"},
+    gps:{src:"hub-gps.html",name:"GPS"},contour:{src:"contour.html",name:"GPS · الكنتور",sec:"gps"},gps2:{src:"gps2.html",name:"GPS · كويز 2",sec:"gps"},surveylab:{src:"surveylab.html",name:"GPS · محاكي العملي",sec:"gps"},
+    geology:{src:"hub-geology.html",name:"جيولوجيا"},geodef:{src:"geology.html?t=D",name:"جيولوجيا · التعاريف",sec:"geology"},geomcq:{src:"geology.html?t=M",name:"جيولوجيا · اختيار",sec:"geology"},geotf:{src:"geology.html?t=T",name:"جيولوجيا · صح أو خطأ",sec:"geology"},
+    multi:{src:"multi.html",name:"مالتي"},notes:{src:"notes.html",name:"النوت"},calc:{src:"calc.html",name:"الحاسبة"}};
   var btn=document.getElementById("menuBtn"),menu=document.getElementById("menu"),scrim=document.getElementById("scrim"),
       view=document.getElementById("view"),cur=document.getElementById("current"),links=menu.querySelectorAll("a");
   function setOpen(o){menu.hidden=!o;scrim.hidden=!o;btn.setAttribute("aria-expanded",o)}
@@ -79,11 +80,11 @@ iframe{display:block;width:100%;height:100%;border:0}
     var key=location.hash.slice(1);
     if(!PAGES[key])key="home";
     var p=PAGES[key];
-    var src=p.src+"?v="+V;
+    var src=p.src+(p.src.indexOf("?")<0?"?":"&")+"v="+V;
     if(view.getAttribute("src")!==src)view.setAttribute("src",src);
     cur.textContent=p.name;
     document.title=key==="home"?"CEEMohammed":p.name+" — CEEMohammed";
-    links.forEach(function(a){if(a.dataset.page===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+    links.forEach(function(a){if(a.dataset.page===(p.sec||key))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     setOpen(false);
   }
   btn.addEventListener("click",function(){setOpen(menu.hidden)});

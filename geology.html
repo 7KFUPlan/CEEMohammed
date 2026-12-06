@@ -84,7 +84,7 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const rich=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let st={};try{st=JSON.parse(ls.get("cee-geo2")||"{}")}catch(e){}
-let tab=ls.get("cee-geo2-tab")||"D",ch=0;if(!G[tab])tab="D";
+let tab=new URLSearchParams(location.search).get("t")||ls.get("cee-geo2-tab")||"D",ch=0;if(!G[tab])tab="D";
 const save=()=>ls.set("cee-geo2",JSON.stringify(st));
 function score(){const keys=Object.keys(st).filter(k=>k[0]===tab),ok=keys.filter(k=>st[k][1]).length;$("#score").textContent=`${ok} / ${G[tab].length}`}
 function render(){
