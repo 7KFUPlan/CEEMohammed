@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1e21,#eef0f2);--mut:light-dark(#5b6268,#a3abb2);--y:#f5c400;--yd:light-dark(#d9a900,#f5c400);--g:light-dark(#2a2f34,#2a2f34);--or:#ff6a13;--ok:light-dark(#0f8a4b,#3ecf86);--bad:light-dark(#c8102e,#ff5d6c);--card:light-dark(#f4f5f6,#1c1f22);--line:light-dark(#dcdfe2,#30353a);--lcd:#b8c3a3}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1e21,#eef0f2);--mut:light-dark(#5b6268,#a3abb2);--y:#15695A;--yd:light-dark(#15695A,#5eead4);--g:light-dark(#0A3A34,#15695A);--or:#c99a2e;--ok:light-dark(#0f8a4b,#3ecf86);--bad:light-dark(#c8102e,#ff5d6c);--card:light-dark(#f4f5f6,#1c1f22);--line:light-dark(#dcdfe2,#30353a);--lcd:#b8c3a3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -23,12 +23,12 @@ input{font:inherit;font-size:16px}
 <body>
 
 <style>
-header{background:var(--y);color:#1b1e21}
+header{background:linear-gradient(135deg,#0A3A34,#15695A);color:#fff}
 header h1{font-size:clamp(26px,5vw,44px)}
 header p{margin:0 0 14px;max-width:60ch}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #1b1e21;background:transparent;color:#1b1e21;font-weight:600}
-.tabs button[aria-selected=true]{background:#1b1e21;color:var(--y)}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:#0A3A34;border-color:#fff}
 .note{font-size:13px;color:var(--mut)}
 </style>
 <header class="band"><div class="wrap">
@@ -49,17 +49,17 @@ header p{margin:0 0 14px;max-width:60ch}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .steps{margin:0;padding-inline-start:1.4em}.steps li{padding:4px 0;color:var(--mut)}
 .steps li.now{color:var(--ink);font-weight:700}.steps li.done{color:var(--ok);text-decoration:line-through}
-.msg{min-height:3.2em;padding:10px 12px;border-radius:10px;background:light-dark(#fff8d6,#2b2610);border:1px solid var(--yd);font-size:15px}
+.msg{min-height:3.2em;padding:10px 12px;border-radius:10px;background:light-dark(#fff6dc,#33280f);border:1px solid var(--yd);font-size:15px}
 .msg.bad{background:light-dark(#ffe9ec,#2c1418);border-color:var(--bad)}.msg.good{background:light-dark(#e5f7ee,#10261b);border-color:var(--ok)}
 .btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.inst{background:var(--y);border-radius:22px;padding:14px;color:#1b1e21;box-shadow:inset 0 -6px 0 #d9a900}
+.inst{background:light-dark(#e4f3f0,#123631);border:1px solid light-dark(#b9dcd5,#22403b);border-radius:22px;padding:14px;color:var(--ink)}
 .lcd{background:var(--lcd);color:#1d2416;border-radius:8px;padding:10px 12px;font:26px/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:flex;justify-content:space-between;align-items:center;border:3px solid #6b7062;min-height:60px}
 .lcd small{font-size:14px}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.keys button{min-height:46px;border-radius:12px;border:0;background:#3a4046;color:#fff;font-weight:700;font-size:15px}
-.keys button.pw{background:#2fa35a}.keys button.lt{background:#e9e3cf;color:#222}
+.keys button{min-height:46px;border-radius:12px;border:0;background:#0A3A34;color:#fff;font-weight:700;font-size:15px}
+.keys button.pw{background:#2fa35a}.keys button.lt{background:#c9e8e1;color:#0A3A34}
 .eye{position:relative;aspect-ratio:1;max-width:300px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#e9eef0 0 60%,#c9d1d4 100%);border:12px solid #23272b;overflow:hidden}
 .eye .tgt{position:absolute;top:50%;width:54px;height:54px;margin:-27px 0 0;background:#fff;border:2px solid #222;display:grid;place-items:center;font:700 30px/1 system-ui;color:#111}
 .eye .ch,.eye .cv{position:absolute;background:#c8102e}.eye .ch{inset:50% 0 auto;height:2px}.eye .cv{inset:0 auto 0 50%;width:2px}
@@ -75,7 +75,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 .bub{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
 .bub svg{width:120px;height:120px}
 .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.sb button{min-height:44px;border-radius:10px;border:1px solid #1b1e21;background:#fff7cc;color:#1b1e21;font-size:14px;font-weight:600}
+.sb button{min-height:44px;border-radius:10px;border:1px solid light-dark(#9ccfc5,#2b5a53);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
 </style>
 
 <!-- ===== THEODOLITE ===== -->
@@ -94,7 +94,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
         <button class="btn" data-r="-3600">−1°</button><button class="btn" data-r="-300">−5′</button><button class="btn" data-r="-20">−20″</button>
         <button class="btn" data-r="20">+20″</button><button class="btn" data-r="300">+5′</button><button class="btn" data-r="3600">+1°</button>
       </div>
-      <label class="f" style="color:#1b1e21">لف الجهاز أفقياً (تقريبي)
+      <label class="f" style="color:var(--ink)">لف الجهاز أفقياً (تقريبي)
         <input type="range" id="t-rot" min="0" max="359.5" step="0.5" value="0" style="direction:ltr;min-height:44px;padding:0"></label>
       <div class="lcd" id="t-lcd" style="margin-top:10px"><small id="t-lbl">HR</small><span id="t-val"></span><small id="t-flag"></small></div>
       <div class="keys">
@@ -123,10 +123,10 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 
 <!-- ===== MAP ===== -->
 <style>
-.kix{background:linear-gradient(160deg,#d8cbb6,#b9aa92);border-radius:20px;padding:14px;color:#222}
+.kix{background:light-dark(#e4f3f0,#123631);border:1px solid light-dark(#b9dcd5,#22403b);border-radius:20px;padding:14px;color:#222}
 .kix .lcd{font-size:24px}
 .kk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
-.kk button{min-height:44px;border-radius:12px;border:0;background:#111;color:#fff;font-size:13px;font-weight:700}
+.kk button{min-height:44px;border-radius:12px;border:0;background:#0A3A34;color:#fff;font-size:13px;font-weight:700}
 .mapbox{position:relative;background:#cfe6f2;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:none}
 .mapbox canvas{display:block;width:100%;height:auto;touch-action:none}
 </style>
@@ -166,7 +166,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
         <button class="btn" id="l-bs">صوّب على القامة الخلفية BS</button>
         <button class="btn" id="l-fs">صوّب على القامة الأمامية FS</button>
       </div>
-      <label class="f" style="color:#1b1e21">الفوكس (البؤرة)<input type="range" id="l-foc" min="0" max="100" value="50" style="direction:ltr;padding:0"></label>
+      <label class="f" style="color:var(--ink)">الفوكس (البؤرة)<input type="range" id="l-foc" min="0" max="100" value="50" style="direction:ltr;padding:0"></label>
       <div class="lcd" style="margin-top:10px"><small id="l-tag">—</small><span id="l-val"></span><small id="l-d"></small></div>
       <div class="keys"><button class="pw" id="l-pw">ON/OFF</button><button id="l-meas">MEAS ▶</button><button class="lt" id="l-new">جديد</button></div>
     </div>
