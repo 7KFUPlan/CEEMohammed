@@ -164,7 +164,7 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 </style>
 <section class="view band" id="v-map"><div class="wrap">
   <h2>تجربة الخريطة — جهاز قياس المسافات (KIX‑7)</h2>
-  <p class="note">الدولة في الخريطة مرسومة للتدريب فقط. مقياس الرسم مكتوب على الخريطة. حرّك إصبعك/الماوس على الحدود بعد START.</p>
+  <p class="note">الخريطة: حدود المملكة العربية السعودية (مبسّطة للتدريب). مقياس الرسم مكتوب على الخريطة (1 : 20,000,000). حرّك إصبعك/الماوس على الحدود بعد START.</p>
   <div class="grid two">
     <div>
       <div class="mapbox"><canvas id="m-cv" width="640" height="440"></canvas></div>
@@ -345,10 +345,10 @@ tNew();
 
 /* ===== MAP ===== */
 const cv=$('m-cv'),cx=cv.getContext('2d'),M={};const mm=$('m-msg');
-const poly=[[120,120],[190,80],[260,105],[330,70],[420,95],[500,150],[530,230],[490,300],[520,360],[430,385],[350,350],[270,380],[190,345],[150,280],[95,230]];
-const PXCM=40;const units=['cm','m','km'];
+const poly=[[102,96],[126,100],[135,92],[140,84],[156,81],[160,73],[167,69],[146,45],[167,34],[193,30],[218,36],[254,55],[310,99],[350,102],[369,104],[375,115],[390,114],[398,135],[409,147],[414,162],[426,170],[428,184],[435,190],[441,203],[451,214],[457,215],[466,244],[531,256],[545,268],[531,315],[466,338],[405,347],[385,357],[370,382],[354,378],[346,379],[325,377],[321,375],[297,375],[291,377],[282,371],[277,383],[269,400],[267,390],[260,383],[247,365],[236,346],[230,327],[215,311],[206,307],[192,284],[189,254],[178,228],[168,219],[156,214],[149,201],[138,178],[130,161],[117,142],[106,126],[95,126],[99,105]];
+const PXCM=42.046;const units=['cm','m','km'];
 const perim=poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
-const mSteps=['شغّل من ON/C','غيّر الوحدة من UNIT لين تصير km','اضغط SCALE واكتب الرقم 2000000 ثم SCALE','حط الجهاز على نقطة البداية واضغط START','امشِ على الحدود واضغط END (المرة ١)','المرة ٢: START ← لف ← END','المرة ٣: START ← لف ← END','اضغط AVER للمتوسط'];
+const mSteps=['شغّل من ON/C','غيّر الوحدة من UNIT لين تصير km','اضغط SCALE واكتب الرقم 20000000 ثم SCALE','حط الجهاز على نقطة البداية واضغط START','امشِ على الحدود واضغط END (المرة ١)','المرة ٢: START ← لف ← END','المرة ٣: START ← لف ← END','اضغط AVER للمتوسط'];
 function mNew(){Object.assign(M,{on:false,u:0,sc:1,ent:null,tr:false,len:0,runs:[],path:[],avg:null,down:false});setMsg(mm,'شغّل الجهاز من ON/C.');mDraw();mRender()}
 const conv=px=>{const cm=px/PXCM*M.sc;return [cm,cm/100,cm/1e5][M.u]};
 const fmt=v=>v>=1000?v.toFixed(1):v>=10?v.toFixed(2):v.toFixed(3);
@@ -364,8 +364,8 @@ function mRender(){
 function mDraw(){cx.clearRect(0,0,640,440);cx.fillStyle='#cfe6f2';cx.fillRect(0,0,640,440);
   cx.strokeStyle='rgba(0,80,140,.15)';for(let i=0;i<640;i+=80){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,440);cx.stroke()}for(let i=0;i<440;i+=80){cx.beginPath();cx.moveTo(0,i);cx.lineTo(640,i);cx.stroke()}
   cx.beginPath();poly.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath();cx.fillStyle='#f3d9a4';cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#7a4b12';cx.stroke();
-  cx.fillStyle='#7a4b12';cx.font='bold 22px system-ui';cx.textAlign='center';cx.fillText('دولة التدريب',320,240);
-  cx.font='15px system-ui';cx.fillStyle='#1b1e21';cx.fillText('Scale 1 : 2,000,000',540,425);
+  cx.fillStyle='#7a4b12';cx.font='bold 22px system-ui';cx.textAlign='center';cx.fillText('Saudi Arabia',300,225);cx.font='15px system-ui';cx.fillText('المملكة العربية السعودية',300,250);
+  cx.font='15px system-ui';cx.fillStyle='#1b1e21';cx.textAlign='right';cx.fillText('Scale 1 : 20,000,000',628,428);
   cx.fillStyle='#ff6a13';cx.beginPath();cx.arc(...poly[0],9,0,7);cx.fill();
   if(M.path.length>1){cx.beginPath();M.path.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.strokeStyle='#c8102e';cx.lineWidth=3;cx.stroke()}}
 const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*440/r.height]};
@@ -377,8 +377,8 @@ const mk={
  'ON/C':()=>{if(!M.on){M.on=true;setMsg(mm,'اشتغل ✓ الوحدة الحين cm — اضغط UNIT لين تصير km.')}else{M.len=0;M.ent=null;setMsg(mm,'مسح (Clear).')}},
  'OFF':()=>{M.on=false;M.tr=false},
  'UNIT':()=>{M.u=(M.u+1)%3;setMsg(mm,M.u===2?'km ✓ الحين SCALE.':'اضغط UNIT مرة ثانية.',M.u===2?'good':'')},
- 'SCALE':()=>{if(M.ent==null){M.ent='';setMsg(mm,'اكتب رقم المقياس من الخريطة (2000000) ثم اضغط SCALE للتأكيد.')}
-   else{const v=+M.ent;M.ent=null;if(v>0){M.sc=v;setMsg(mm,`المقياس 1:${v.toLocaleString('en')} ✓${v!==2000000?' — انتبه ما يطابق الخريطة!':''} حط الجهاز على نقطة البداية واضغط START.`,v===2000000?'good':'bad')}}},
+ 'SCALE':()=>{if(M.ent==null){M.ent='';setMsg(mm,'اكتب رقم المقياس من الخريطة (20000000) ثم اضغط SCALE للتأكيد.')}
+   else{const v=+M.ent;M.ent=null;if(v>0){M.sc=v;setMsg(mm,`المقياس 1:${v.toLocaleString('en')} ✓${v!==20000000?' — انتبه ما يطابق الخريطة!':''} حط الجهاز على نقطة البداية واضغط START.`,v===2000000?'good':'bad')}}},
  'START':()=>{if(M.sc===1)return setMsg(mm,'دخّل المقياس أول.','bad');if(M.runs.length>=3)return setMsg(mm,'خلصت ٣ مرات — اضغط AVER.','bad');
    M.tr=true;M.len=0;M.path=[];M.avg=null;mDraw();setMsg(mm,`المرة ${M.runs.length+1}: لف على الحدود بدقة لين ترجع للنقطة البرتقالية ثم END.`)},
  'END':()=>{if(!M.tr)return;const l=M.path[M.path.length-1];M.tr=false;const v=conv(M.len);M.runs.push(v);
