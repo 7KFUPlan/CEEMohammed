@@ -53,10 +53,17 @@ header p{margin:8px 0 26px;max-width:60ch;color:rgba(255,255,255,.78);font-weigh
     <button data-v="theo" role="tab">١ الزوايا (ثيودولايت)</button>
     <button data-v="map" role="tab">٢ الخريطة</button>
     <button data-v="level" role="tab">٣ الليفل والمسطرة</button>
+    <button data-v="trav" role="tab">٤ مساحة المضلع</button>
   </nav>
 </div></header>
 
 <style>
+.tv{border-collapse:collapse;width:100%;font-size:14px}.tv th,.tv td{border:1px solid var(--line);padding:5px 3px;text-align:center}.tv th{background:#0B4F46;color:#fff;font-weight:600}
+.tv input{width:100%;min-width:2.6em;padding:6px 2px;border:1px solid var(--line);border-radius:8px;text-align:center;font:600 15px "IBM Plex Mono",monospace;direction:ltr}
+.tv td.n,.tv .n{font:600 12.5px "IBM Plex Mono",monospace;direction:ltr}
+.tvs{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 10px 24px rgba(6,48,43,.06);overflow-x:auto}
+.tvs h3{margin:0 0 6px}.tvs .f{font:600 14px/1.9 "IBM Plex Mono",monospace;direction:ltr;text-align:left;background:var(--bg);border-radius:10px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+.tvs .big{font-size:22px;color:var(--ok)}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
@@ -163,8 +170,13 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
 .mapbox canvas{display:block;width:100%;height:auto;touch-action:none}
 </style>
 <section class="view band" id="v-map"><div class="wrap">
-  <h2>تجربة الخريطة — جهاز قياس المسافات (KIX‑7)</h2>
-  <p class="note">الخريطة: حدود المملكة العربية السعودية (مبسّطة للتدريب). مقياس الرسم مكتوب على الخريطة (1 : 20,000,000). حرّك إصبعك/الماوس على الحدود بعد START.</p>
+  <h2>تجربة الخريطة — البلانيميتر (Planimeter)</h2>
+  <p class="note">اختر الدولة ونوع القياس. حدود الدول مبسّطة للتدريب، ومقياس الرسم مكتوب على الخريطة (1 : 25,000,000). حرّك إصبعك/الماوس على الحدود بعد START.</p>
+  <div class="row" style="margin:6px 0" id="m-ctry"><button class="btn" data-c="sa">Saudi Arabia</button><button class="btn" data-c="mn">Mongolia</button><button class="btn" data-c="ly">Libya</button></div>
+  <div class="row" style="margin:6px 0 12px" id="m-kind"><button class="btn" data-a="1">المساحة km²</button><button class="btn" data-a="0">المحيط km</button></div>
+  <div class="card" style="margin-bottom:12px"><h3>تعريف مقياس الرسم (Scale factor)</h3>
+    <p style="margin:0"><b>Scale</b> = المسافة على الخريطة ÷ المسافة الحقيقية على الأرض (بنفس الوحدة). مثلاً <span class="ltr">1 : 25,000,000</span> يعني 1 سم على الخريطة = 25,000,000 سم = <b>250 km</b> على الأرض.
+    وللمساحة نربّع المقياس: 1 سم² على الخريطة = <span class="ltr">250 × 250 = 62,500 km²</span>.</p></div>
   <div class="grid two">
     <div>
       <div class="mapbox"><canvas id="m-cv" width="640" height="440"></canvas></div>
@@ -181,6 +193,17 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
         <button class="btn" id="m-reset" style="margin-top:8px">إعادة</button></div>
     </div>
   </div>
+</div></section>
+
+<!-- ===== TRAVERSE AREA ===== -->
+<section class="view band" id="v-trav"><div class="wrap">
+  <h2>مساحة المضلع المغلق ABCD من الانحرافات والأطوال</h2>
+  <p class="note">اكتب الانحراف (Azimuth α) وطول كل ضلع — القيم الحالية هي سؤال الاختبار. الحل يطلع خطوة بخطوة تحت.</p>
+  <div class="card" style="overflow-x:auto">
+    <table class="tv" id="tv-in"></table>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="tv-ex">مثال الاختبار</button><button class="btn" id="tv-new">مثال جديد</button></div>
+  </div>
+  <div id="tv-out"></div>
 </div></section>
 
 <!-- ===== LEVEL ===== -->
@@ -207,9 +230,16 @@ label.f input{min-height:44px;border-radius:10px;border:1px solid var(--line);ba
       <div class="msg" id="l-msg" style="margin-bottom:12px"></div>
       <div class="card">
         <h3>الحسابات (طريقة ارتفاع الجهاز HI)</h3>
-        <label class="f">منسوب النقطة A (RL معلوم) بالمتر<input id="l-rl" type="number" step="0.001" value="100.000"></label>
+        <label class="f">منسوب النقطة A (RL معلوم) بالمتر<input id="l-rl" type="number" step="0.001" value="11.720"></label>
         <table style="margin-top:8px"><tbody id="l-tab"></tbody></table>
         <p class="note">HI = RL<sub>A</sub> + BS ،  RL<sub>B</sub> = HI − FS ،  فرق المنسوب Δh = BS − FS (موجب = طلوع Rise، سالب = نزول Fall).</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>موقع خط الكنتور بين A و B (Interpolation)</h3>
+        <div class="row"><label class="f" style="flex:1">المسافة الأفقية AB (م)<input id="k-d" type="number" step="0.01" value="9.00"></label>
+          <label class="f" style="flex:1">قيمة الكنتور (م)<input id="k-c" type="number" step="0.01" value="12.00"></label></div>
+        <div id="k-out" style="margin-top:8px"></div>
+        <p class="note">الفكرة: الارتفاع يتغير بانتظام بين A و B، فنستخدم النسبة والتناسب (تشابه المثلثات).</p>
       </div>
       <div class="card" style="margin-top:14px">
         <h3>تدريب قراءة المسطرة</h3>
@@ -239,7 +269,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const setMsg=(el,t,k='')=>{el.textContent=t;el.className='msg '+k};
 
 /* ---- tabs ---- */
-const views=['theo','map','level'];
+const views=['theo','map','level','trav'];
 function show(){const h=location.hash.slice(1);const v=views.includes(h)?h:'theo';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));}
@@ -345,53 +375,65 @@ tNew();
 
 /* ===== MAP ===== */
 const cv=$('m-cv'),cx=cv.getContext('2d'),M={};const mm=$('m-msg');
-const poly=[[102,96],[126,100],[135,92],[140,84],[156,81],[160,73],[167,69],[146,45],[167,34],[193,30],[218,36],[254,55],[310,99],[350,102],[369,104],[375,115],[390,114],[398,135],[409,147],[414,162],[426,170],[428,184],[435,190],[441,203],[451,214],[457,215],[466,244],[531,256],[545,268],[531,315],[466,338],[405,347],[385,357],[370,382],[354,378],[346,379],[325,377],[321,375],[297,375],[291,377],[282,371],[277,383],[269,400],[267,390],[260,383],[247,365],[236,346],[230,327],[215,311],[206,307],[192,284],[189,254],[178,228],[168,219],[156,214],[149,201],[138,178],[130,161],[117,142],[106,126],[95,126],[99,105]];
-const PXCM=42.046;const units=['cm','m','km'];
-const perim=poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
-const mSteps=['شغّل من ON/C','غيّر الوحدة من UNIT لين تصير km','اضغط SCALE واكتب الرقم 20000000 ثم SCALE','حط الجهاز على نقطة البداية واضغط START','امشِ على الحدود واضغط END (المرة ١)','المرة ٢: START ← لف ← END','المرة ٣: START ← لف ← END','اضغط AVER للمتوسط'];
+const CT={"sa":[[148.4,119.6],[166.5,122.8],[173.8,117.0],[178.3,110.1],[190.5,107.7],[193.6,101.3],[198.9,98.2],[184.1,79.5],[200.4,70.3],[219.6,67.3],[238.4,72.2],[264.9,86.9],[307.2,122.6],[337.4,124.5],[352.3,126.4],[356.7,135.1],[368.4,134.8],[375.5,150.8],[384.1,160.9],[389.2,173.1],[398.5,179.0],[400.7,189.9],[406.4,194.9],[411.7,205.8],[420.4,214.3],[425.4,215.1],[433.9,238.4],[486.2,247.8],[498.6,257.1],[489.7,294.5],[438.0,313.2],[387.3,320.3],[370.9,328.7],[358.7,348.3],[345.8,345.3],[339.1,346.2],[321.7,344.4],[318.5,342.5],[297.8,342.9],[293.0,344.6],[285.7,339.7],[281.1,348.8],[275.0,362.7],[272.7,354.8],[267.3,349.0],[256.7,335.0],[247.5,319.3],[242.7,304.0],[230.8,291.3],[223.0,288.1],[211.9,270.4],[210.5,246.3],[202.0,225.6],[194.3,218.3],[185.2,214.3],[180.1,203.7],[172.2,185.6],[166.6,171.8],[157.3,156.6],[149.7,143.9],[141.4,143.9],[145.9,127.1]],"mn":[[119.2,173.9],[136.0,162.7],[158.1,153.4],[177.5,144.0],[201.8,147.7],[235.9,164.6],[249.0,151.5],[245.1,140.3],[258.2,119.7],[270.4,127.2],[294.6,134.7],[296.6,149.6],[316.8,153.4],[341.8,151.5],[371.7,172.0],[398.9,175.8],[425.9,166.4],[440.9,153.4],[469.7,160.8],[460.5,194.5],[485.5,201.9],[493.3,196.3],[517.1,215.0],[520.8,220.6],[500.3,220.6],[488.8,220.6],[480.7,226.2],[472.7,241.2],[455.2,246.8],[443.2,256.1],[421.4,250.5],[416.1,263.6],[422.7,276.6],[405.1,293.5],[389.0,299.1],[368.4,299.1],[346.6,306.5],[324.4,310.3],[307.7,310.3],[287.1,299.1],[273.5,295.3],[255.4,299.1],[228.2,295.3],[212.2,289.7],[200.8,267.3],[193.2,263.6],[178.5,252.4],[160.3,250.5],[145.1,246.8],[142.4,239.3],[151.2,216.9],[144.8,201.9],[128.6,194.5],[119.3,185.1]],"ly":[[225.4,88.0],[244.0,93.6],[262.8,95.4],[283.2,102.9],[291.0,119.7],[311.8,127.2],[342.4,134.7],[361.4,127.2],[357.7,112.3],[368.3,99.2],[382.1,91.7],[404.4,97.3],[422.5,108.5],[442.2,116.0],[437.1,132.8],[441.3,145.9],[451.3,295.3],[453.4,332.7],[435.8,332.7],[436.2,342.0],[295.5,268.2],[280.0,276.6],[264.4,286.0],[254.2,276.6],[227.0,267.3],[220.5,254.2],[196.9,248.6],[192.6,231.8],[186.6,216.9],[194.1,201.9],[193.4,183.2],[196.4,157.1],[190.9,140.3],[199.3,134.7],[204.8,121.6],[214.6,116.0],[224.8,101.0]]};
+const CN={sa:['Saudi Arabia','المملكة العربية السعودية'],mn:['Mongolia','منغوليا'],ly:['Libya','ليبيا']};
+let ctry='sa',areaMode=true,poly=CT.sa;
+const PXCM=42;const SC=25000000;
+const units=()=>areaMode?['cm²','m²','km²']:['cm','m','km'];
+const perimOf=pl=>pl.reduce((s,p,i)=>{const q=pl[(i+1)%pl.length];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
+const areaOf=pl=>Math.abs(pl.reduce((s,p,i)=>{const q=pl[(i+1)%pl.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2;
+const truth=()=>areaMode?areaOf(poly):perimOf(poly);
+let mSteps=['شغّل من ON/C','غيّر الوحدة من UNIT لين تصير km (أو km² للمساحة)','اضغط SCALE واكتب الرقم 25000000 ثم SCALE','حط الجهاز على نقطة البداية واضغط START','امشِ على الحدود واضغط END (المرة ١)','المرة ٢: START ← لف ← END','المرة ٣: START ← لف ← END','اضغط AVER للمتوسط'];
 function mNew(){Object.assign(M,{on:false,u:0,sc:1,ent:null,tr:false,len:0,runs:[],path:[],avg:null,down:false});setMsg(mm,'شغّل الجهاز من ON/C.');mDraw();mRender()}
-const conv=px=>{const cm=px/PXCM*M.sc;return [cm,cm/100,cm/1e5][M.u]};
-const fmt=v=>v>=1000?v.toFixed(1):v>=10?v.toFixed(2):v.toFixed(3);
+const conv=v=>{if(areaMode){const c2=v/(PXCM*PXCM)*M.sc*M.sc;return [c2,c2/1e4,c2/1e10][M.u]}const cm=v/PXCM*M.sc;return [cm,cm/100,cm/1e5][M.u]};
+const cur=()=>areaMode?(M.path.length>2?areaOf(M.path):0):M.len;
+const fmt=v=>v>=1e5?Math.round(v).toLocaleString('en'):v>=1000?v.toFixed(1):v>=10?v.toFixed(2):v.toFixed(3);
 function mStep(){if(!M.on)return 0;if(M.u!==2)return 1;if(M.sc===1||M.ent!=null)return 2;if(M.avg!=null)return 8;if(M.runs.length>=3)return 7;return M.tr?4+M.runs.length:(M.runs.length?4+M.runs.length:3)}
 function mRender(){
   $('m-mode').textContent=!M.on?'':M.ent!=null?'SCL 1:':M.avg!=null?'AVER':M.tr?'RUN':`n=${M.runs.length}`;
-  $('m-unit').textContent=M.on?units[M.u]:'';
-  $('m-val').textContent=!M.on?'':M.ent!=null?(M.ent||'0'):M.avg!=null?fmt(M.avg):fmt(conv(M.len));
+  $('m-unit').textContent=M.on?units()[M.u]:'';
+  $('m-val').textContent=!M.on?'':M.ent!=null?(M.ent||'0'):M.avg!=null?fmt(M.avg):fmt(conv(cur()));
   const n=mStep();$('m-steps').innerHTML=mSteps.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}">${s}</li>`).join('');
-  $('m-tab').innerHTML=M.runs.map((r,i)=>`<tr><td>القياس ${i+1}</td><td class="n">${fmt(r)} ${units[M.u]}</td></tr>`).join('')+
-   (M.avg!=null?`<tr><td><b>المتوسط</b></td><td class="n"><b>${fmt(M.avg)} ${units[M.u]}</b></td></tr><tr><td>المحيط الصحيح</td><td class="n">${fmt(conv(perim))} ${units[M.u]}</td></tr>`:'');
+  $('m-tab').innerHTML=M.runs.map((r,i)=>`<tr><td>القياس ${i+1}</td><td class="n">${fmt(r)} ${units()[M.u]}</td></tr>`).join('')+
+   (M.avg!=null?`<tr><td><b>المتوسط</b></td><td class="n"><b>${fmt(M.avg)} ${units()[M.u]}</b></td></tr><tr><td>${areaMode?'المساحة':'المحيط'} الصحيح${areaMode?'ة':''} (من الخريطة)</td><td class="n">${fmt(conv(truth()))} ${units()[M.u]}</td></tr>`:'');
 }
 function mDraw(){cx.clearRect(0,0,640,440);cx.fillStyle='#cfe6f2';cx.fillRect(0,0,640,440);
   cx.strokeStyle='rgba(0,80,140,.15)';for(let i=0;i<640;i+=80){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,440);cx.stroke()}for(let i=0;i<440;i+=80){cx.beginPath();cx.moveTo(0,i);cx.lineTo(640,i);cx.stroke()}
   cx.beginPath();poly.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath();cx.fillStyle='#f3d9a4';cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#7a4b12';cx.stroke();
-  cx.fillStyle='#7a4b12';cx.font='bold 22px system-ui';cx.textAlign='center';cx.fillText('Saudi Arabia',300,225);cx.font='15px system-ui';cx.fillText('المملكة العربية السعودية',300,250);
-  cx.font='15px system-ui';cx.fillStyle='#1b1e21';cx.textAlign='right';cx.fillText('Scale 1 : 20,000,000',628,428);
+  cx.fillStyle='#7a4b12';cx.font='bold 22px system-ui';cx.textAlign='center';const cc=poly.reduce((a,p)=>[a[0]+p[0]/poly.length,a[1]+p[1]/poly.length],[0,0]);cx.fillText(CN[ctry][0],cc[0],cc[1]);cx.font='15px system-ui';cx.fillText(CN[ctry][1],cc[0],cc[1]+24);
+  cx.font='15px system-ui';cx.fillStyle='#1b1e21';cx.textAlign='right';cx.fillText('Scale 1 : 25,000,000',628,428);
   cx.fillStyle='#ff6a13';cx.beginPath();cx.arc(...poly[0],9,0,7);cx.fill();
-  if(M.path.length>1){cx.beginPath();M.path.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.strokeStyle='#c8102e';cx.lineWidth=3;cx.stroke()}}
+  if(M.path.length>1){cx.beginPath();M.path.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));if(areaMode&&!M.tr&&M.path.length>2){cx.fillStyle='rgba(200,16,46,.12)';cx.fill()}cx.strokeStyle='#c8102e';cx.lineWidth=3;cx.stroke()}}
 const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*440/r.height]};
 cv.onpointerdown=e=>{if(!M.tr){setMsg(mm,M.on?'اضغط START أول.':'الجهاز مطفي.','bad');return}cv.setPointerCapture(e.pointerId);M.down=true;
   const p=pos(e);if(!M.path.length&&Math.hypot(p[0]-poly[0][0],p[1]-poly[0][1])>30)setMsg(mm,'ابدأ من النقطة البرتقالية بالضبط!','bad');M.path.push(p);mDraw()};
 cv.onpointermove=e=>{if(!M.down||!M.tr)return;const p=pos(e),l=M.path[M.path.length-1];if(l)M.len+=Math.hypot(p[0]-l[0],p[1]-l[1]);M.path.push(p);mDraw();mRender()};
 cv.onpointerup=cv.onpointercancel=()=>{M.down=false};
 const mk={
- 'ON/C':()=>{if(!M.on){M.on=true;setMsg(mm,'اشتغل ✓ الوحدة الحين cm — اضغط UNIT لين تصير km.')}else{M.len=0;M.ent=null;setMsg(mm,'مسح (Clear).')}},
+ 'ON/C':()=>{if(!M.on){M.on=true;setMsg(mm,`اشتغل ✓ الوحدة الحين ${units()[0]} — اضغط UNIT لين تصير ${units()[2]}.`)}else{M.len=0;M.ent=null;setMsg(mm,'مسح (Clear).')}},
  'OFF':()=>{M.on=false;M.tr=false},
- 'UNIT':()=>{M.u=(M.u+1)%3;setMsg(mm,M.u===2?'km ✓ الحين SCALE.':'اضغط UNIT مرة ثانية.',M.u===2?'good':'')},
- 'SCALE':()=>{if(M.ent==null){M.ent='';setMsg(mm,'اكتب رقم المقياس من الخريطة (20000000) ثم اضغط SCALE للتأكيد.')}
-   else{const v=+M.ent;M.ent=null;if(v>0){M.sc=v;setMsg(mm,`المقياس 1:${v.toLocaleString('en')} ✓${v!==20000000?' — انتبه ما يطابق الخريطة!':''} حط الجهاز على نقطة البداية واضغط START.`,v===2000000?'good':'bad')}}},
+ 'UNIT':()=>{M.u=(M.u+1)%3;setMsg(mm,M.u===2?units()[2]+' ✓ الحين SCALE.':'اضغط UNIT مرة ثانية.',M.u===2?'good':'')},
+ 'SCALE':()=>{if(M.ent==null){M.ent='';setMsg(mm,'اكتب رقم المقياس من الخريطة (25000000) ثم اضغط SCALE للتأكيد.')}
+   else{const v=+M.ent;M.ent=null;if(v>0){M.sc=v;setMsg(mm,`المقياس 1:${v.toLocaleString('en')} ✓${v!==SC?' — انتبه ما يطابق الخريطة!':''} حط الجهاز على نقطة البداية واضغط START.`,v===SC?'good':'bad')}}},
  'START':()=>{if(M.sc===1)return setMsg(mm,'دخّل المقياس أول.','bad');if(M.runs.length>=3)return setMsg(mm,'خلصت ٣ مرات — اضغط AVER.','bad');
-   M.tr=true;M.len=0;M.path=[];M.avg=null;mDraw();setMsg(mm,`المرة ${M.runs.length+1}: لف على الحدود بدقة لين ترجع للنقطة البرتقالية ثم END.`)},
- 'END':()=>{if(!M.tr)return;const l=M.path[M.path.length-1];M.tr=false;const v=conv(M.len);M.runs.push(v);
-   const back=l&&Math.hypot(l[0]-poly[0][0],l[1]-poly[0][1])<30;setMsg(mm,`سجل القياس ${M.runs.length}: ${fmt(v)} ${units[M.u]}${back?'':' — ما رجعت لنقطة البداية!'}${M.runs.length<3?' — START للمرة الجاية.':' — اضغط AVER.'}`,back?'good':'bad')},
- 'AVER':()=>{if(!M.runs.length)return setMsg(mm,'ما فيه قياسات.','bad');M.avg=M.runs.reduce((a,b)=>a+b,0)/M.runs.length;const e=Math.abs(M.avg-conv(perim))/conv(perim)*100;
-   setMsg(mm,`المتوسط ${fmt(M.avg)} ${units[M.u]} (الفرق عن المحيط الصحيح ${e.toFixed(1)}%)`,'good')},
+   M.tr=true;M.len=0;M.path=[];M.avg=null;mDraw();setMsg(mm,`المرة ${M.runs.length+1}: لف على الحدود بدقة (مع عقارب الساعة) لين ترجع للنقطة البرتقالية ثم END.`)},
+ 'END':()=>{if(!M.tr)return;const l=M.path[M.path.length-1];M.tr=false;const v=conv(cur());M.runs.push(v);mDraw();
+   const back=l&&Math.hypot(l[0]-poly[0][0],l[1]-poly[0][1])<30;setMsg(mm,`سجل القياس ${M.runs.length}: ${fmt(v)} ${units()[M.u]}${back?'':' — ما رجعت لنقطة البداية!'}${M.runs.length<3?' — START للمرة الجاية.':' — اضغط AVER.'}`,back?'good':'bad')},
+ 'AVER':()=>{if(!M.runs.length)return setMsg(mm,'ما فيه قياسات.','bad');M.avg=M.runs.reduce((a,b)=>a+b,0)/M.runs.length;const T=conv(truth()),e=Math.abs(M.avg-T)/T*100;
+   setMsg(mm,`المتوسط ${fmt(M.avg)} ${units()[M.u]} (الفرق عن القيمة الصحيحة ${e.toFixed(1)}%)`,'good')},
  'HOLD':()=>setMsg(mm,'HOLD يوقف العداد مؤقتاً — ما نحتاجه هنا.'),'D-SCL':()=>setMsg(mm,'D-SCL لمقياس مختلف بالاتجاهين — ما نحتاجه.'),'SF ?':()=>setMsg(mm,'SF? يعرض المقياس المدخل: 1:'+M.sc.toLocaleString('en')),'m⇄ft':()=>setMsg(mm,'تحويل متر/قدم — لا تلمسه.')
 };
 const mOrder=['START','HOLD','END','AVER','7','8','9','m⇄ft','4','5','6','UNIT','1','2','3','SCALE','0','.','D-SCL','SF ?','ON/C','OFF'];
 $('m-keys').innerHTML=mOrder.map(k=>`<button data-k="${k}">${k}</button>`).join('');
 $('m-keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(!M.on&&k!=='ON/C')return setMsg(mm,'الجهاز مطفي — ON/C.','bad');
   if(/^[0-9.]$/.test(k)){if(M.ent!=null)M.ent+=k;else setMsg(mm,'الأرقام تنكتب بعد SCALE.');}else mk[k]();mRender()};
-$('m-reset').onclick=mNew;mNew();
+$('m-reset').onclick=mNew;
+function mSel(){document.querySelectorAll('#m-ctry button').forEach(b=>b.classList.toggle('pri',b.dataset.c===ctry));
+  document.querySelectorAll('#m-kind button').forEach(b=>b.classList.toggle('pri',(b.dataset.a==='1')===areaMode));
+  mSteps[1]='غيّر الوحدة من UNIT لين تصير '+(areaMode?'km²':'km');mSteps[7]='اضغط AVER للمتوسط'+(areaMode?' = المساحة بالـ km²':'');mNew()}
+document.querySelectorAll('#m-ctry button').forEach(b=>b.onclick=()=>{ctry=b.dataset.c;poly=CT[ctry];mSel()});
+document.querySelectorAll('#m-kind button').forEach(b=>b.onclick=()=>{areaMode=b.dataset.a==='1';mSel()});
+mSel();
 
 /* ===== STAFF drawer ===== */
 function staff(svg,r,blur,dist){const ppm=400,top=r+0.25,cy=100;let g='';
@@ -404,10 +446,50 @@ function staff(svg,r,blur,dist){const ppm=400,top=r+0.25,cy=100;let g='';
    <line x1="0" x2="200" y1="${cy}" y2="${cy}" stroke="#0a6" stroke-width="1"/><line x1="100" x2="100" y1="0" y2="200" stroke="#0a6" stroke-width="1"/>
    ${st?`<line x1="85" x2="115" y1="${cy-st}" y2="${cy-st}" stroke="#0a6"/><line x1="85" x2="115" y1="${cy+st}" y2="${cy+st}" stroke="#0a6"/>`:''}`}
 
+/* ===== TRAVERSE AREA ===== */
+const TVX=[['AB',159,30,5,16.80],['BC',83,43,25,15.178],['CD',344,22,3,18.65],['DA',256,6,19,16.335]];
+let TV=TVX.map(r=>r.slice());
+const f3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),f2=v=>v.toFixed(2);
+function tvIn(){$('tv-in').innerHTML='<tr><th>الضلع</th><th>α °</th><th>′</th><th>″</th><th>الطول (م)</th></tr>'+TV.map((r,i)=>`<tr><td><b>${r[0]}</b></td>${[1,2,3,4].map(j=>`<td><input type="number" data-i="${i}" data-j="${j}" value="${r[j]}" step="${j===4?'0.001':'1'}" style="${j===4?'min-width:4.6em':''}"></td>`).join('')}</tr>`).join('');
+  $('tv-in').querySelectorAll('input').forEach(e=>e.oninput=()=>{TV[e.dataset.i][e.dataset.j]=+e.value;tvCalc()});tvCalc()}
+function tvCalc(){
+  const R=TV.map(([n,d,m,s,l])=>{const a=(d+m/60+s/3600)*Math.PI/180;return {n,az:`${d}°${pad(m)}′${pad(s)}″`,l,lat:l*Math.cos(a),dep:l*Math.sin(a)}});
+  const SL=R.reduce((a,r)=>a+r.l,0),SN=R.reduce((a,r)=>a+r.lat,0),SE=R.reduce((a,r)=>a+r.dep,0),ec=Math.hypot(SN,SE);
+  R.forEach(r=>{r.cn=-SN*r.l/SL;r.ce=-SE*r.l/SL;r.an=r.lat+r.cn;r.ae=r.dep+r.ce});
+  const P=[{p:'A',N:0,E:0}];R.slice(0,3).forEach((r,i)=>P.push({p:'BCD'[i],N:P[i].N+r.an,E:P[i].E+r.ae}));
+  let s1=0,s2=0;const X=P.map((q,i)=>{const nx=P[(i+1)%4],a=q.E*nx.N,b=nx.E*q.N;s1+=a;s2+=b;return [q.p+nx.p,a,b]});
+  const area=Math.abs(s1-s2)/2;
+  const th='<tr><th>الضلع</th><th>α</th><th>L</th><th>Lat = L cos α</th><th>Dep = L sin α</th></tr>';
+  $('tv-out').innerHTML=`
+  <div class="tvs"><h3>١) المركّبات: Latitude و Departure</h3>
+   <table class="tv">${th}${R.map(r=>`<tr><td><b>${r.n}</b></td><td class="n">${r.az}</td><td class="n">${r.l}</td><td class="n">${f3(r.lat)}</td><td class="n">${f3(r.dep)}</td></tr>`).join('')}
+   <tr><td><b>Σ</b></td><td></td><td class="n">${SL.toFixed(3)}</td><td class="n">${f3(SN)}</td><td class="n">${f3(SE)}</td></tr></table>
+   <p class="note">Lat موجب = شمال (N)، سالب = جنوب (S). Dep موجب = شرق (E)، سالب = غرب (W). الآلة بوضع DEG.</p></div>
+  <div class="tvs"><h3>٢) خطأ القفل والتصحيح (Bowditch)</h3>
+   <div class="f">Error of closure = √(ΣLat² + ΣDep²) = √(${f3(SN)}² + ${f3(SE)}²) = ${ec.toFixed(3)} m
+Precision = 1 : ${Math.round(SL/ec).toLocaleString('en')}
+Correction(Lat) = −ΣLat × L / ΣL     Correction(Dep) = −ΣDep × L / ΣL</div>
+   <table class="tv" style="margin-top:8px"><tr><th>الضلع</th><th>cLat</th><th>cDep</th><th>Lat مصحح</th><th>Dep مصحح</th></tr>
+   ${R.map(r=>`<tr><td><b>${r.n}</b></td><td class="n">${f3(r.cn)}</td><td class="n">${f3(r.ce)}</td><td class="n">${f3(r.an)}</td><td class="n">${f3(r.ae)}</td></tr>`).join('')}</table></div>
+  <div class="tvs"><h3>٣) الإحداثيات (نبدأ من A = 0 , 0)</h3>
+   <table class="tv"><tr><th>النقطة</th><th>N (y)</th><th>E (x)</th></tr>${P.map(q=>`<tr><td><b>${q.p}</b></td><td class="n">${f3(q.N)}</td><td class="n">${f3(q.E)}</td></tr>`).join('')}</table>
+   <p class="note">N<sub>B</sub> = N<sub>A</sub> + Lat<sub>AB</sub> ، E<sub>B</sub> = E<sub>A</sub> + Dep<sub>AB</sub> … وهكذا.</p></div>
+  <div class="tvs"><h3>٤) المساحة بطريقة الإحداثيات (الضرب التقاطعي)</h3>
+   <table class="tv"><tr><th></th><th>E<sub>i</sub> × N<sub>i+1</sub></th><th>E<sub>i+1</sub> × N<sub>i</sub></th></tr>${X.map(x=>`<tr><td><b>${x[0]}</b></td><td class="n">${f3(x[1])}</td><td class="n">${f3(x[2])}</td></tr>`).join('')}
+   <tr><td><b>Σ</b></td><td class="n">${f3(s1)}</td><td class="n">${f3(s2)}</td></tr></table>
+   <div class="f" style="margin-top:8px">Area = ½ |Σ1 − Σ2| = ½ |${f3(s1)} − (${f3(s2)})|
+     = <span class="big">${area.toFixed(2)} m²</span></div></div>`;
+}
+$('tv-ex').onclick=()=>{TV=TVX.map(r=>r.slice());tvIn()};
+$('tv-new').onclick=()=>{const pts=[...Array(4)].map((_,i)=>{const a=i*Math.PI/2+rnd(-.4,.4),r=rnd(9,14);return [r*Math.cos(a),r*Math.sin(a)]});
+  TV=pts.map((p,i)=>{const q=pts[(i+1)%4],dN=q[0]-p[0],dE=q[1]-p[1];let az=Math.atan2(dE,dN)*180/Math.PI;if(az<0)az+=360;az+=rnd(-.006,.006);
+    const sec=Math.round(az*3600);return ['ABCD'[i]+'BCDA'[i],Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60,+(Math.hypot(dN,dE)+rnd(-.02,.02)).toFixed(3)]});tvIn()};
+tvIn();
+
 /* ===== LEVEL ===== */
 const L={};const lm=$('l-msg');
 const lb=Bubble($('l-bsvg'),$('l-screws'),()=>{lRender();if(lb.ok())setMsg(lm,'الفقاعة بالنص ✓ شغّل الجهاز.','good')});
-function lNew(){Object.assign(L,{on:false,aim:null,S:{BS:{r:+rnd(1.2,1.9).toFixed(4),d:+rnd(12,30).toFixed(2)},FS:{r:+rnd(0.8,2.4).toFixed(4),d:+rnd(12,30).toFixed(2)}},rec:{},shown:null});
+function lNew(){Object.assign(L,{on:false,aim:null,S:{BS:{r:+rnd(1.2,1.9).toFixed(4),d:+rnd(12,30).toFixed(2)},FS:{r:0,d:+rnd(12,30).toFixed(2)}},rec:{},shown:null});L.S.FS.r=+(L.S.BS.r-rnd(0.4,0.9)).toFixed(4);
   lb.reset();setMsg(lm,'اضبط الفقاعة أول قبل كل شي.');lRender()}
 const fTarget=d=>Math.round((d-10)/22*80+10);
 const lSteps=['اضبط الفقاعة بالنص (البراغي ١ و٢ مع بعض، بعدين ٣)','شغّل الجهاز ON/OFF','صوّب على القامة الخلفية BS','ظبط الفوكس لين تصير المسطرة واضحة','اضغط MEAS ▶ وسجّل قراءة BS','صوّب على القامة الأمامية FS','ظبط الفوكس مرة ثانية','اضغط MEAS ▶ وسجّل قراءة FS','شوف الحسابات: HI = RL + BS ثم RL B = HI − FS'];
@@ -422,11 +504,19 @@ function lRender(){const s=L.aim&&L.S[L.aim];const blur=s?Math.abs(+$('l-foc').v
   $('l-tab').innerHTML=`<tr><td>BS (خلفية)</td><td class="n">${bs!=null?bs.toFixed(4):'—'}</td></tr><tr><td>FS (أمامية)</td><td class="n">${fs!=null?fs.toFixed(4):'—'}</td></tr>
    <tr><td>HI</td><td class="n">${hi!=null?hi.toFixed(4):'—'}</td></tr><tr><td>Δh = BS − FS</td><td class="n">${bs!=null&&fs!=null?(bs-fs).toFixed(4):'—'}</td></tr>
    <tr><td><b>RL B</b></td><td class="n"><b>${hi!=null&&fs!=null?(hi-fs).toFixed(4):'—'}</b></td></tr>`;
+  const kd=+$('k-d').value,kc=+$('k-c').value,rb=hi!=null&&fs!=null?hi-fs:null,ko=$('k-out');
+  if(rb==null)ko.innerHTML='<p class="note">خذ قراءة BS و FS أول عشان يطلع منسوب B.</p>';
+  else if(!((kc-rl)*(kc-rb)<0))ko.innerHTML=`<p class="msg bad">الكنتور ${kc.toFixed(2)} مو بين منسوب A (${rl.toFixed(3)}) و B (${rb.toFixed(3)}).</p>`;
+  else{const xb=kd*Math.abs(rb-kc)/Math.abs(rb-rl),xa=kd-xb;
+    ko.innerHTML=`<div class="calc" dir="ltr" style="font:600 14px/1.9 'IBM Plex Mono',monospace;background:var(--bg);border-radius:10px;padding:8px 12px;white-space:pre-wrap">ΔH(A→B) = ${rb.toFixed(3)} − ${rl.toFixed(3)} = ${(rb-rl).toFixed(3)} m
+ΔH(B→contour) = ${rb.toFixed(3)} − ${kc.toFixed(2)} = ${(rb-kc).toFixed(3)} m
+x from B = ${kd.toFixed(2)} × ${Math.abs(rb-kc).toFixed(3)} / ${Math.abs(rb-rl).toFixed(3)} = <b>${xb.toFixed(2)} m</b>
+x from A = ${kd.toFixed(2)} − ${xb.toFixed(2)} = ${xa.toFixed(2)} m</div>`}
   const n=lStep(blur);$('l-steps').innerHTML=lSteps.map((t,i)=>`<li class="${i<n?'done':i===n?'now':''}">${t}</li>`).join('');
   return blur}
 $('l-pw').onclick=()=>{L.on=!L.on;L.shown=null;if(L.on)setMsg(lm,lb.ok()?'اشتغل ✓ وجّه على القامة الخلفية BS وظبط الفوكس لين تصير المسطرة واضحة.':'اشتغل بس الفقاعة مو بالنص!',lb.ok()?'':'bad');lRender()};
 $('l-bs').onclick=()=>{L.aim='BS';lRender();setMsg(lm,'تصوّب على BS — ظبط الفوكس.')};$('l-fs').onclick=()=>{L.aim='FS';lRender();setMsg(lm,'تصوّب على FS — ظبط الفوكس.')};
-$('l-foc').oninput=()=>lRender();$('l-rl').oninput=()=>lRender();
+$('l-foc').oninput=()=>lRender();$('k-d').oninput=$('k-c').oninput=()=>lRender();$('l-rl').oninput=()=>lRender();
 $('l-meas').onclick=()=>{if(!L.on)return setMsg(lm,'الجهاز مطفي.','bad');if(!lb.ok())return setMsg(lm,'الجهاز مو مستوي — اضبط الفقاعة.','bad');if(!L.aim)return setMsg(lm,'وجّه على قامة أول.','bad');
   const b=lRender();if(b>1.2){L.shown=null;lRender();return setMsg(lm,'E: الصورة مو واضحة — ظبط الفوكس.','bad')}
   const s=L.S[L.aim],v=+(s.r+rnd(-0.0003,0.0003)).toFixed(4);L.rec[L.aim]=v;L.shown=[L.aim,v,s.d];lRender();
