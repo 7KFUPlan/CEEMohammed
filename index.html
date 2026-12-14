@@ -67,18 +67,29 @@ iframe{display:block;width:100%;height:100%;border:0}
 
 <script>
 (function(){
-  var V="30";
+  var V="31";
   var PAGES={home:{src:"home.html",name:"الرئيسية"},
     statics:{src:"hub-statics.html",name:"ستاتيك"},staticsdrill:{src:"statics.html",name:"ستاتيك",sec:"statics"},
     gps:{src:"hub-gps.html",name:"GPS"},contour:{src:"contour.html",name:"GPS · الكنتور",sec:"gps"},gps2:{src:"gps2.html",name:"GPS · كويز 2",sec:"gps"},surveylab:{src:"surveylab.html",name:"GPS · محاكي العملي",sec:"gps"},
     geology:{src:"hub-geology.html",name:"جيولوجيا"},geodef:{src:"geology.html?t=D",name:"جيولوجيا · التعاريف",sec:"geology"},geomcq:{src:"geology.html?t=M",name:"جيولوجيا · اختيار",sec:"geology"},geotf:{src:"geology.html?t=T",name:"جيولوجيا · صح أو خطأ",sec:"geology"},
-    multi:{src:"multi.html",name:"مالتي"},notes:{src:"notes.html",name:"النوت"},calc:{src:"calc.html",name:"الحاسبة"}};
+    multi:{src:"multi.html",name:"مالتي"},notes:{src:"notes.html",name:"النوت"},stats:{src:"stats.html",name:"الإحصائيات"},calc:{src:"calc.html",name:"الحاسبة"}};
   var btn=document.getElementById("menuBtn"),menu=document.getElementById("menu"),scrim=document.getElementById("scrim"),
       view=document.getElementById("view"),cur=document.getElementById("current"),links=menu.querySelectorAll("a");
   function setOpen(o){menu.hidden=!o;scrim.hidden=!o;btn.setAttribute("aria-expanded",o)}
+  var CNT="https://abacus.jasoncameron.dev/hit/ceemohammed-site/";
+  function hit(k){try{fetch(CNT+k,{mode:"cors"}).catch(function(){})}catch(e){}}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  (function(){
+    var d=new Date(),day=d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
+    if(!store("cee-seen")){store("cee-seen","1");hit("visitors")}
+    if(store("cee-day")!==day){store("cee-day",day);hit("d"+day)}
+    try{if(!sessionStorage.getItem("cee-v")){sessionStorage.setItem("cee-v","1");hit("visits")}}catch(e){hit("visits")}
+  })();
+  var lastHit="";
   function show(){
     var key=location.hash.slice(1);
     if(!PAGES[key])key="home";
+    if(key!==lastHit&&key!=="stats"){lastHit=key;hit("p-"+key)}
     var p=PAGES[key];
     var src=p.src+(p.src.indexOf("?")<0?"?":"&")+"v="+V;
     if(view.getAttribute("src")!==src)view.setAttribute("src",src);
