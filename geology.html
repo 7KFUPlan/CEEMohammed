@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,6 +48,7 @@ h1{margin:4px 0 2px;font-size:clamp(24px,4.5vw,34px);line-height:1.35}.top p{mar
 .foot{margin:30px 0 40px;text-align:center;color:var(--muted);font-size:14px}.foot a{color:var(--earth);font-family:var(--mono)}
 @media (max-width:560px){.opts{grid-template-columns:1fr}}
 </style>
+<style id="subj-theme">:root,:root[data-theme=light]{--paper:#F3EDE2!important;--line:#E2D8C6!important;color-scheme:light!important}header.top{background:linear-gradient(140deg,#2A1306,#6A3315 55%,#A8602D)!important}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -113,5 +114,6 @@ $("#reset").onclick=()=>{if(!confirm("تمسح إجاباتك في هالقسم 
 bars();render();
 })();
 </script>
+<script src="scene.js" data-subj="geology" data-power=".6"></script>
 </body>
 </html>

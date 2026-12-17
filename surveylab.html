@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,6 +19,7 @@ input{font:inherit;font-size:16px}
 .wrap{max-width:1180px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="subj-theme">:root{--bg:#F3EDE2!important;--line:#E2D8C6!important}header{background:linear-gradient(140deg,#04302B,#0A5247 55%,#12806F)!important}</style>
 </head>
 <body>
 
@@ -530,5 +531,6 @@ $('p-new').onclick=pNew;pNew();
 
 }
 </script>
+<script src="scene.js" data-subj="gps" data-power=".6"></script>
 </body>
 </html>

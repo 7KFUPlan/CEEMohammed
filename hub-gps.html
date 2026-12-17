@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root{
-  --hero-a:#06302B; --hero-b:#0B4F46; --hero-c:#127263;
-  --red:#B4532A; --gold:#5EEAD4; --blue:#0B5F54; --black:#111111;
-  --bg:#EEF5F3; --card:#FFFFFF; --card2:#FFFFFF; --ink:#141414; --soft:#5F584C; --rule:#E2D8C6;
+  --hero-a:#04302B; --hero-b:#0A5247; --hero-c:#12806F;
+  --red:#A8201A; --gold:#E5A82E; --blue:#0A4677; --black:#111111;
+  --bg:#F3EDE2; --card:#FFFFFF; --card2:#FFFFFF; --ink:#141414; --soft:#5F584C; --rule:#E2D8C6;
   --sans:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;
@@ -27,7 +27,7 @@ a{color:inherit}
 .hero .lines path{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-opacity:.35;stroke-dasharray:6 10;animation:flow 30s linear infinite}
 .hero .lines path:nth-child(even){stroke:#fff;animation-duration:42s;animation-direction:reverse}
 @keyframes flow{to{stroke-dashoffset:-800}}
-.glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.25),transparent 65%);z-index:-1;pointer-events:none;transform:translate(-50%,-50%);left:var(--mx,70%);top:var(--my,30%);transition:left .4s ease-out,top .4s ease-out}
+.glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(229,168,46,.28),transparent 65%);z-index:-1;pointer-events:none;transform:translate(-50%,-50%);left:var(--mx,70%);top:var(--my,30%);transition:left .4s ease-out,top .4s ease-out}
 .eyebrow{margin:0 0 14px;font:500 13px/1.6 var(--mono);letter-spacing:.28em;color:rgba(255,255,255,.7);direction:ltr;text-align:right}
 h1{margin:0;font:700 clamp(40px,11vw,76px)/1.1 var(--mono);direction:ltr;text-align:right;letter-spacing:-.01em}
 h1 .c{color:var(--gold)}
@@ -272,5 +272,6 @@ footer .yr{margin-top:18px;font:400 13px var(--mono);color:#8E897F;direction:ltr
   });
 })();
 </script>
+<script src="scene.js" data-subj="gps"></script>
 </body>
 </html>

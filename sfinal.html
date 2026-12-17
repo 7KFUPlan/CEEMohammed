@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -70,6 +70,7 @@ footer .by{margin:0 0 10px;font-size:16px}footer .by b{color:var(--ink)}
 .tg svg{width:34px;height:34px}.tg span{display:flex;flex-direction:column;line-height:1.3;text-align:right}.tg small{color:var(--mut);direction:ltr}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<style id="subj-theme">:root{--bg:#F3EDE2;--line:#E2D8C6}header{background:linear-gradient(140deg,#3A0B08,#7A1A12 55%,#A8301F)!important}</style>
 </head>
 <body>
 <header>
@@ -310,5 +311,6 @@ chips.innerHTML=`<button data-c="0" aria-pressed="true">الكل</button>`+Objec
 chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=+b.dataset.c;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
 render();
 </script>
+<script src="scene.js" data-subj="statics" data-power=".6"></script>
 </body>
 </html>
