@@ -41,6 +41,7 @@ button{font:inherit;color:inherit}
 .qpop .note{margin:2px 10px 8px;font-size:12.5px;color:#6B7280;line-height:1.6}
 .qpop .chh{position:sticky;top:-8px;background:var(--pop);margin:0;padding:10px 10px 6px;font-size:12.5px;font-weight:700;color:var(--blue);z-index:1}
 .qpop .row{gap:12px;padding:9px 10px}
+.qpop .row .ex.fin{background:#7A1A12}
 .qpop .row .ex{flex:none;font:600 12.5px var(--mono);color:#fff;background:var(--blue);border-radius:6px;padding:2px 7px;direction:ltr}
 .qpop .row .nm{display:flex;flex-direction:column;min-width:0}
 .qpop .row .nm b{font-size:14.5px;font-weight:600}
@@ -608,16 +609,31 @@ function qSource(){
   });
   return srcP;
 }
+function finalList(){
+  const F=window.SF_Q||[],C=window.SF_CH||{};if(!F.length)return"";let ch=0,h=`<h3>فاينل الستاتيك (الفصول 5–10)</h3><p class="note">صورة السؤال ونصه تنحط في صفحة جديدة، وتحل تحتها.</p>`;
+  F.forEach(q=>{if(q.ch!==ch){ch=q.ch;h+=`<h4 class="chh">الفصل ${ch} · ${C[ch]||""}</h4>`}
+    h+=`<button class="row" data-f="${q.id}"><span class="ex fin">${q.id}</span><span class="nm"><b>${q.t}</b><small>${q.en.replace(/</g,"&lt;").slice(0,70)}…</small></span></button>`});
+  return h}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+  res({url:c.toDataURL("image/jpeg",.9),ratio:im.naturalHeight/im.naturalWidth})};im.onerror=rej;im.src=src})}
+async function addFinal(id){
+  const q=(window.SF_Q||[]).find(x=>x.id===id);if(!q)return;
+  let fig=null,ratio=1;try{const r=await loadImg("img/sfinal/"+id.replace(".","_")+".jpg");fig=r.url;ratio=r.ratio}catch(e){}
+  await addQuestion({id:q.id,ar:q.t,fig,ratio,q:q.en+"\n\n"+q.ar,given:[],final:true});
+}
 async function openQ(){
-  commitText();const p=$("qPop");p.innerHTML='<div class="load">يحمّل الأسئلة…</div>';openPop(p,$("qBtn"));
-  let S;try{S=await qSource()}catch(e){p.innerHTML='<div class="load">ما قدرت أحمّل الأسئلة. تأكد من النت وجرب مرة ثانية.</div>';return}
+  commitText();const p=$("qPop");const fh=finalList();
+  p.innerHTML=fh+'<div id="qMid"><div class="load">يحمّل أسئلة الميد…</div></div>';openPop(p,$("qBtn"));
+  p.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){closePops();try{await addFinal(f.dataset.f)}catch(err){toast("صار خطأ، جرب مرة ثانية")}}};
+  let S;try{S=await qSource()}catch(e){const m=$("qMid");if(m)m.innerHTML='<div class="load">ما قدرت أحمّل أسئلة الميد. تأكد من النت وجرب مرة ثانية.</div>';return}
   const L=S.src.list(),CHN={2:"الفصل 2 · متجهات القوى",3:"الفصل 3 · اتزان الجسيم",4:"الفصل 4 · محصلات أنظمة القوى"};let ch=0,h="";
   h+=`<h3>حط سؤال ستاتيك في صفحة جديدة</h3><p class="note">${S.live?"بنفس الأرقام اللي في السؤال قدامك بالموقع.":"بأرقام جديدة. لو تبي نفس أرقام سؤالك، افتح النوت من داخل صفحة الستاتيك."}</p>`;
   L.forEach(q=>{if(q.ch!==ch){ch=q.ch;h+=`<h4 class="chh">${CHN[ch]||"الفصل "+ch}</h4>`}
     h+=`<button class="row" data-q="${q.id}"><span class="ex">${q.id}</span><span class="nm"><b></b><small></small></span></button>`});
-  p.innerHTML=h;
+  const mid=$("qMid");if(!mid)return;mid.innerHTML=h;
   p.querySelectorAll("[data-q]").forEach(b=>{const q=L.find(x=>x.id===b.dataset.q);b.querySelector("b").textContent=q.ar;b.querySelector("small").textContent=q.en.replace(/_/g,"")});
-  p.onclick=async e=>{const b=e.target.closest("[data-q]");if(!b)return;closePops();try{addQuestion(await S.src.get(b.dataset.q))}catch(err){toast("صار خطأ، جرب مرة ثانية")}};
+  p.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){closePops();try{await addFinal(f.dataset.f)}catch(err){toast("صار خطأ، جرب مرة ثانية")}return}
+    const b=e.target.closest("[data-q]");if(!b)return;closePops();try{addQuestion(await S.src.get(b.dataset.q))}catch(err){toast("صار خطأ، جرب مرة ثانية")}};
 }
 $("qBtn").onclick=openQ;
 
@@ -625,14 +641,14 @@ function measure(text,fs,w){const c=document.createElement("canvas").getContext(
 async function addQuestion(q){
   if(!q)return;commitText();clearSel();
   const items=[],M=30;let y=28;
-  const title=`${q.ar} — Ex ${q.id}`;items.push({t:"t",x:M,y,w:REF-2*M,fs:22,c:"#0A4677",s:title});y+=22*1.4+14;
+  const title=q.final?`${q.ar} — Final ${q.id}`:`${q.ar} — Ex ${q.id}`;items.push({t:"t",x:M,y,w:REF-2*M,fs:22,c:"#0A4677",s:title});y+=22*1.4+14;
   let colX=M,colW=REF-2*M,figB=y;
   if(q.fig){
     const id=uid();doc.imgs[id]=q.fig;let w=340,h=w*q.ratio;if(h>330){h=330;w=h/q.ratio}
     items.push({t:"i",id,x:REF-M-w,y,w:rd(w),h:rd(h)});figB=y+h;colW=REF-2*M-w-24;
   }
   const qs=15;items.push({t:"t",x:colX,y,w:colW,fs:qs,c:"#1A1A1A",s:q.q});y+=measure(q.q,qs,colW)+12;
-  items.push({t:"t",x:colX,y,w:colW,fs:13,c:"#A8201A",s:"Given:"});y+=13*1.4+2;
+  if(q.given.length){items.push({t:"t",x:colX,y,w:colW,fs:13,c:"#A8201A",s:"Given:"});y+=13*1.4+2;}
   q.given.forEach(g=>{const s="• "+g;items.push({t:"t",x:colX,y,w:colW,fs:qs,c:"#1E5BB8",s});y+=measure(s,qs,colW)+4});
   if(q.orig)items.push({t:"t",x:colX,y:y+4,w:colW,fs:12,c:"#6B7280",s:"(أرقام الكتاب)"}),y+=24;
   y=Math.max(y,figB)+22;
@@ -679,9 +695,11 @@ async function openNb(id){
   try{const old=localStorage.getItem("drill-notes");if(old&&old.trim()&&!localStorage.getItem("cee-notes-migrated")){
     doc.pages.push({items:[{t:"t",x:30,y:30,w:740,fs:16,c:"#1A1A1A",s:old.trim()}]});buildPages();scheduleSave();toast("نقلت ملاحظاتك القديمة لآخر صفحة")}
     localStorage.setItem("cee-notes-migrated","1")}catch(e){}
-  window.cee={addQuestion};
+  window.cee={addQuestion,addFinal};
+  try{const pq=localStorage.getItem("cee-notes-pending");if(pq){localStorage.removeItem("cee-notes-pending");await addFinal(pq)}}catch(e){}
 })();
 })();
 </script>
+<script src="sfinal-data.js"></script>
 </body>
 </html>

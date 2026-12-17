@@ -105,161 +105,10 @@ footer .by{margin:0 0 10px;font-size:16px}footer .by b{color:var(--ink)}
   <p style="margin-top:12px;font-size:14px">Mohammed | CEE Logbook 🏗️</p>
 </footer>
 
+<script src="sfinal-data.js"></script>
 <script>
 /* a: [label, value, unit, tol(optional absolute)] ; tc: 'T'|'C' for truss members */
-const CH={5:'اتزان الجسم الجاسئ',6:'تحليل المنشآت (الجمالونات)',7:'القوى الداخلية',8:'الاحتكاك',9:'مركز الثقل',10:'عزم القصور'};
-const Q=[
-{id:'5.1',ch:5,s:'b',t:'مخطط الجسم الحر — كمرة مثبتة',en:'Draw the free-body diagram of the uniform beam. The beam has a mass of 100 kg.',ar:'ارسم مخطط الجسم الحر (FBD) للكمرة المنتظمة، كتلتها 100 kg.',
- draw:'سؤال رسم: ارسم الـFBD بنفسك، وبعدين اكتب وزن الكمرة ومكانه عشان تتأكد.',
- a:[['W','981','N'],['x of W (from A)','3','m',0.05]],
- how:['الدعامة عند A مثبتة (Fixed) ← فيها 3 مجاهيل: Ax و Ay و MA.','الوزن W = mg = 100 × 9.81 = 981 N، يأثر بمنتصف الكمرة (3 m من A).','الحمل 1200 N نرسمه بنفس مكانه (2 m من A) واتجاهه لتحت.','اتجاه ردود الأفعال نفترضه، والإشارة بعد الحل تصححه.'],
- fa:'FBD: Ax, Ay, MA at A + 981 N at 3 m + 1200 N at 2 m'},
-{id:'5.5',ch:5,s:'b',t:'ردود أفعال كمرة على مسمار وروكر',en:'Determine the horizontal and vertical components of reaction on the beam caused by the pin at B and the rocker at A. Neglect the weight of the beam.',ar:'أوجد مركبات ردود الأفعال عند المسمار B والروكر A (أهمل وزن الكمرة).',
- a:[['Bx','424','N'],['Ay','319','N'],['By','405','N']],
- how:['حلل الـ600 N: الأفقية = الرأسية = 600 cos45° = 424.3 N.','ΣFx = 0 ← Bx = 424 N.','ΣMB = 0: 100(2) + (600 sin45°)(5) − (600 cos45°)(0.2) − Ay(7) = 0 ← Ay = 319 N. (انتبه للـ0.2 m: ذراع المركبة الأفقية)','ΣFy = 0: 319 − 424.3 − 100 − 200 + By = 0 ← By = 405 N.'],
- fa:'Bx = 424 N , Ay = 319 N , By = 405 N'},
-{id:'5.7',ch:5,s:'k',t:'عضو على مسمار ودعامة ملساء',en:'The member is pin-connected at A and rests against a smooth support at B. Determine the horizontal and vertical components of reaction at the pin A.',ar:'عضو مثبت بمسمار عند A ومستند على دعامة ملساء عند B. احسب مركبات رد الفعل عند A.',
- a:[['NB','200','N'],['Ax','100','N'],['Ay','233','N']],
- how:['NB عمودي على العضو عند B (دعامة ملساء).','ΣMA = 0: −90 − 60(1) + NB(0.75) = 0 ← NB = 200 N.','ΣFx = 0: Ax − 200 sin30° = 0 ← Ax = 100 N.','ΣFy = 0: Ay − 200 cos30° − 60 = 0 ← Ay = 233 N.'],
- fa:'NB = 200 N , Ax = 100 N , Ay = 233 N'},
-{id:'5.8',ch:5,s:'k',t:'مفتاح ربط على مسمار',en:'The box wrench is used to tighten the bolt at A. If the wrench does not turn when the load is applied to the handle, determine the torque or moment applied to the bolt and the force of the wrench on the bolt.',ar:'احسب العزم على المسمار A وقوة المفتاح عليه.',
- a:[['MA','32.6','N·m'],['FA','74.1','N']],
- how:['المسمار يتصرف كدعامة ثابتة ← Ax و Ay و MA.','ΣFx: Ax − 52(5/13) + 30 cos60° = 0 ← Ax = 5.00 N.','ΣFy: Ay − 52(12/13) − 30 sin60° = 0 ← Ay = 74.0 N.','FA = √(5² + 74²) = 74.1 N.','ΣMA: MA − 52(12/13)(0.3) − (30 sin60°)(0.7) = 0 ← MA = 32.6 N·m.'],
- fa:'MA = 32.6 N·m , FA = 74.1 N'},
-{id:'5.9',ch:5,s:'k',t:'عضو على مسمار A و roller B مائل',en:'Determine the horizontal and vertical components of reaction on the member at the pin A, and the normal reaction at the roller B.',ar:'أوجد مركبات رد الفعل عند المسمار A ورد الفعل العمودي عند الـroller B.',
- a:[['NB','536','lb'],['Ax','268','lb'],['Ay','286','lb']],
- how:['NB عمودي على السطح المائل (30°) ← مركباته NB sin30° أفقي و NB cos30° رأسي.','ΣMA = 0: −750(3) + (NB cos30°)(6) − (NB sin30°)(2) = 0 ← NB = 536 lb.','ΣFx = 0: Ax − 536 sin30° = 0 ← Ax = 268 lb.','ΣFy = 0: Ay + 536 cos30° − 750 = 0 ← Ay = 286 lb.'],
- fa:'NB = 536 lb , Ax = 268 lb , Ay = 286 lb'},
-{id:'5.12',ch:5,s:'k',t:'عضو بطوق على عمود',en:'Determine the support reactions on the member. The collar at A is fixed to the member and can slide vertically along the vertical shaft.',ar:'أوجد ردود الأفعال. الطوق A مثبت بالعضو ويقدر ينزلق رأسياً على العمود.',
- a:[['Ax','0','N',1],['NB','900','N'],['|MA|','1.49','kN·m']],
- how:['الطوق ينزلق رأسياً ← ما فيه Ay، بس Ax و MA.','ΣFx = 0 ← Ax = 0.','ΣFy = 0: NB − 900 = 0 ← NB = 900 N.','ΣMA = 0: MA − 900(1.5) − 500 + 900[3 + 1 cos45°] = 0 ← MA = −1.49 kN·m (يعني اتجاهه مع الساعة ↻).'],
- fa:'Ax = 0 , NB = 900 N , MA = 1.49 kN·m (↻)'},
-{id:'5.13',ch:5,s:'b',t:'ذراع ABC مع وصلة BD',en:'The lever ABC is pin supported at A and connected to a short link BD. If the weight of the members is negligible, determine the force of the pin on the lever at A.',ar:'الذراع ABC على مسمار A ومربوط بوصلة BD. احسب قوة المسمار على الذراع عند A.',
- a:[['FA','1.07','kN'],['F (BD)','1.32','kN']],
- how:['الوصلة BD عضو بقوتين (two-force member) ← قوتها على امتداد BD (بزاوية 45°).','الذراع عضو بثلاث قوى ← القوى الثلاث تتقاطع بنقطة وحدة (400 N و F و FA).','من الهندسة تطلع زاوية FA: θ = 60.3°.','ΣFx و ΣFy: FA cos60.3° − F cos45° + 400 = 0 , FA sin60.3° − F sin45° = 0 ← F = 1.32 kN و FA = 1.07 kN.'],
- fa:'FA = 1.07 kN , F = 1.32 kN'},
-{id:'5.15',ch:5,s:'b',t:'لوح على roller و ball-and-socket وحبل (3D)',en:'The homogeneous plate has a mass of 100 kg and is subjected to a force and couple moment along its edges. If it is supported in the horizontal plane by a roller at A, a ball-and-socket joint at B, and a cord at C, determine the components of reaction at these supports.',ar:'لوح 100 kg مدعوم بـroller عند A و ball-and-socket عند B وحبل عند C. أوجد ردود الأفعال.',
- a:[['Az','790','N'],['Bz','-217','N'],['TC','707','N'],['Bx','0','N',1],['By','0','N',1]],
- how:['W = 100(9.81) = 981 N بمنتصف اللوح (1.5 m , 1 m).','ما فيه قوى أفقية ← Bx = By = 0.','ΣFz: Az + Bz + TC − 300 − 981 = 0.','ΣMx: TC(2) − 981(1) + Bz(2) = 0.','ΣMy: 300(1.5) + 981(1.5) − Bz(3) − Az(3) − 200 = 0.','حل الثلاث معادلات ← Az = 790 N , Bz = −217 N , TC = 707 N.'],
- fa:'Az = 790 N , Bz = −217 N (↓) , TC = 707 N , Bx = By = 0'},
-
-{id:'6.1',ch:6,s:'b',t:'جمالون — طريقة المفاصل',en:'Determine the force in each member of the truss and indicate whether the members are in tension or compression.',ar:'احسب القوة بكل عضو وحدد شد (T) أو ضغط (C).',
- a:[['FBC','707.1','N','','C'],['FBA','500','N','','T'],['FCA','500','N','','T']],
- how:['ابدأ بالمفصل B (فيه مجهولين بس).','B: ΣFx: 500 − FBC sin45° = 0 ← FBC = 707.1 N (C).','ΣFy: FBC cos45° − FBA = 0 ← FBA = 500 N (T).','المفصل C: ΣFx: −FCA + 707.1 cos45° = 0 ← FCA = 500 N (T).'],
- fa:'FBC = 707.1 N (C) , FBA = 500 N (T) , FCA = 500 N (T)'},
-{id:'6.3',ch:6,s:'k',t:'جمالون — كل الأعضاء',en:'Determine the force in each member of the truss. Indicate whether the members are in tension or compression.',ar:'احسب القوة بكل عضو، شد أو ضغط.',
- a:[['FAB','750','N','','C'],['FAD','450','N','','T'],['FDB','250','N','','T'],['FDC','200','N','','C'],['FCB','600','N','','C']],
- how:['ردود الأفعال أول من اتزان الجمالون كامل: ΣMC = 0 ← Ay = 600 N , Cx = 600 N , Cy = 200 N.','المفصل A: ΣFy: 600 − (4/5)FAB = 0 ← FAB = 750 N (C). ΣFx: FAD − (3/5)750 = 0 ← FAD = 450 N (T).','المفصل D: ΣFx: −450 + (3/5)FDB + 600 = 0 ← FDB = −250 ← يعني 250 N (T) بعكس الافتراض. ΣFy ← FDC = 200 N (C).','المفصل C ← FCB = 600 N (C).'],
- fa:'AB 750 C , AD 450 T , DB 250 T , DC 200 C , CB 600 C'},
-{id:'6.5',ch:6,s:'b',t:'جمالون — طريقة المقاطع',en:'Determine the force in members GE, GC, and BC of the truss. Indicate whether the members are in tension or compression.',ar:'احسب القوة في GE و GC و BC (طريقة المقاطع).',
- a:[['FBC','800','N','','T'],['FGE','800','N','','C'],['FGC','500','N','','T']],
- how:['ردود الأفعال: Ax = 400 N , Ay = 300 N , Dy = 900 N.','اقطع المقطع a-a يمر بـ GE و GC و BC وخذ الجزء اليسار.','ΣMG = 0: −300(4) − 400(3) + FBC(3) = 0 ← FBC = 800 N (T).','ΣMC = 0: −300(8) + FGE(3) = 0 ← FGE = 800 N (C).','ΣFy = 0: 300 − (3/5)FGC = 0 ← FGC = 500 N (T).'],
- fa:'FBC = 800 N (T) , FGE = 800 N (C) , FGC = 500 N (T)'},
-{id:'6.7',ch:6,s:'k',t:'جمالون سقف — العضو EB',en:'Determine the force in member EB of the roof truss. Indicate whether the member is in tension or compression.',ar:'احسب القوة في العضو EB لجمالون السقف.',
- a:[['FEB','2000','N','','T'],['FED','3000','N','','C']],
- how:['المقطع a-a يقطع 4 أعضاء ← ما نقدر نحلها كلها بمقطع واحد.','عزم حول B ← يطلع FED = 3000 N (C).','بعدين المفصل E: ΣFy مع FED المعروف ← FEB = 2000 N (T).'],
- fa:'FEB = 2000 N (T) , FED = 3000 N (C)'},
-{id:'6-9',ch:6,s:'p',t:'أكبر قوة P على الجمالون',en:'Remove the 500-lb force and then determine the greatest force P that can be applied to the truss so that none of the members are subjected to a force exceeding either 800 lb in tension or 600 lb in compression.',ar:'شيل الـ500 lb واحسب أكبر P بحيث ما يتعدى أي عضو 800 lb شد أو 600 lb ضغط.',
- a:[['P max','200','lb']],
- how:['حل الجمالون بدلالة P (كل قوة = رقم × P).','لكل عضو: لو شد ← رقم×P ≤ 800 ، لو ضغط ← رقم×P ≤ 600.','أصغر P يطلع من الشروط هو الجواب ← العضو الحرج يحدد P.'],
- fa:'P = 200 lb'},
-{id:'6-32',ch:6,s:'p',t:'جمالون Howe — HD و CD و GD',en:'The Howe bridge truss is subjected to the loading shown. Determine the force in members HD, CD, and GD, and state if the members are in tension or compression.',ar:'احسب القوة في HD و CD و GD.',
- a:[['FHD','7.07','kN','','C'],['FCD','50','kN','','T'],['FGD','5','kN','','T']],
- how:['ردود الأفعال من اتزان الجمالون كامل.','مقطع يقطع HG و HD و CD، خذ الجزء اليمين.','ΣMH ← FCD. ΣMD ← FHG. ΣFy ← FHD.','المفصل G: ΣFy ← FGD.'],
- fa:'FHD = 7.07 kN (C) , FCD = 50 kN (T) , FGD = 5 kN (T)'},
-{id:'6-36',ch:6,s:'p',t:'جمالون Warren — BC و CG و GF',en:'Determine the force in members BC, CG, and GF of the Warren truss. Indicate if the members are in tension or compression.',ar:'احسب القوة في BC و CG و GF لجمالون Warren.',
- a:[['FBC','7.70','kN','','C'],['FCG','0.770','kN','','C'],['FGF','8.08','kN','','T']],
- how:['ردود الأفعال: ΣMA = 0 ← Ey ، و ΣFy ← Ay.','مقطع يقطع BC و CG و GF.','ΣMG ← FBC ، ΣMC ← FGF ، ΣFy ← FCG.'],
- fa:'FBC = 7.70 kN (C) , FCG = 0.770 kN (C) , FGF = 8.08 kN (T)'},
-
-{id:'7.1',ch:7,s:'b',t:'N و V و M يسار ويمين الحمل',en:'Determine the normal force, shear force, and bending moment acting just to the left, point B, and just to the right, point C, of the 6-kN force on the beam.',ar:'احسب N و V و M يسار (B) ويمين (C) الحمل 6 kN مباشرة.',
- a:[['VB','5','kN'],['MB','15','kN·m'],['VC','-1','kN'],['MC','15','kN·m']],
- how:['ردود الأفعال: ΣMD: 9 + 6(6) − Ay(9) = 0 ← Ay = 5 kN.','ما فيه قوى أفقية ← NB = NC = 0.','عند B (يسار الحمل): VB = 5 kN , MB = 5(3) = 15 kN·m.','عند C (يمين الحمل): VC = 5 − 6 = −1 kN , MC = 15 kN·m.'],
- fa:'VB = 5 kN , MB = 15 kN·m , VC = −1 kN , MC = 15 kN·m , N = 0'},
-{id:'7.3',ch:7,s:'k',t:'N و V و M عند B لإطار',en:'Determine the normal force, shear force, and bending moment acting at point B of the two-member frame.',ar:'احسب N و V و M عند B بالإطار.',
- a:[['NB','267','lb'],['VB','0','lb',1],['MB','400','lb·ft']],
- how:['CD عضو بقوتين ← قوته على امتداده.','اتزان الإطار كامل ← ردود الأفعال وقوة العضو CD.','اقطع عند B وخذ الجزء AB: ΣFx ← NB = 267 lb ، ΣFy ← VB = 0 ، ΣMB ← MB = 400 lb·ft.'],
- fa:'NB = 267 lb , VB = 0 , MB = 400 lb·ft'},
-{id:'7.6',ch:7,s:'b',t:'مخطط القص والعزم — عمود (Shaft)',en:'Draw the shear and moment diagrams for the shaft. The support at A is a thrust bearing and the support at C is a journal bearing.',ar:'ارسم مخطط القص والعزم للعمود.',
- draw:'سؤال رسم: ارسم المخططين بنفسك، وتأكد من القيم المهمة تحت.',
- a:[['V (A→B)','2.5','kN'],['Mmax','5','kN·m'],['x at Mmax','2','m',0.05]],
- how:['ردود الأفعال: Ay = Cy = 2.5 kN (الحمل 5 kN بالنص).','القص: +2.5 kN من A لين B، بعدين −2.5 kN من B لين C.','العزم يزيد خطياً لين B: Mmax = 2.5 × 2 = 5 kN·m عند x = 2 m، ويرجع صفر عند C.'],
- fa:'V = ±2.5 kN , Mmax = 5 kN·m at x = 2 m'},
-{id:'7.8',ch:7,s:'b',t:'مخطط القص والعزم — كمرة كابولية',en:'Draw the shear and moment diagrams for the cantilever beam.',ar:'ارسم مخطط القص والعزم للكمرة الكابولية.',
- draw:'سؤال رسم: ارسم المخططين، وتأكد من القيم عند الجدار B.',
- a:[['VB','-5','kN'],['MB','-11','kN·m'],['M at x=2','-4','kN·m']],
- how:['ردود الأفعال عند الجدار: By = 2 + 1.5(2) = 5 kN , MB = 2(4) + 3(1) = 11 kN·m.','القص: −2 kN ثابت من A لين x = 2، بعدين ينقص خطياً (w = −1.5) لين −5 kN عند B.','العزم: M(2) = −2(2) = −4 kN·m، و M(4) = −11 kN·m (منحنى).'],
- fa:'V: −2 → −5 kN , M: 0 → −4 → −11 kN·m'},
-{id:'7.9',ch:7,s:'k',t:'مخطط القص والعزم — كمرة متدلية',en:'Draw the shear and moment diagrams for the overhang beam.',ar:'ارسم مخطط القص والعزم للكمرة المتدلية.',
- draw:'سؤال رسم: ارسم المخططين، وتأكد من ردود الأفعال وأقل عزم.',
- a:[['Ay (↓)','2','kN'],['By','10','kN'],['Mmin','-8','kN·m']],
- how:['ردود الأفعال: الحمل 4 × 2 = 8 kN عند 5 m ← ΣMA: By(4) − 8(5) = 0 ← By = 10 kN ، و Ay = 2 kN لتحت.','القص: −2 kN من A لين B، يقفز +10 ← 8 kN، وينقص خطياً لين 0 عند النهاية.','العزم: M(4) = −2(4) = −8 kN·m (أقل قيمة عند B)، ويرجع 0 عند الطرف.'],
- fa:'Ay = 2 kN ↓ , By = 10 kN , Mmin = −8 kN·m at B'},
-{id:'7-12',ch:7,s:'p',t:'N و V و M عند C و D',en:'Determine the internal normal force, shear force, and moment in the beam at points C and D. Point D is just to the right of the 5-kip load.',ar:'احسب N و V و M عند C و D (D يمين الـ5 kip مباشرة).',
- a:[['VC','2.75','kip'],['MC','25.5','kip·ft'],['VD','-5.25','kip'],['MD','31.5','kip·ft']],
- how:['الحمل الموزع 0.5 × 12 = 6 kip عند 6 ft من A.','ΣMB ← Ay = 5.75 kip ، ΣFy ← By = 5.25 kip.','عند C (x = 6 ft): VC = 5.75 − 0.5(6) = 2.75 kip , MC = 5.75(6) − 3(3) = 25.5 kip·ft.','عند D (من اليمين، 6 ft من B): VD = −5.25 kip , MD = 5.25(6) = 31.5 kip·ft.','N = 0 بالنقطتين.'],
- fa:'NC = 0, VC = 2.75 kip, MC = 25.5 kip·ft | ND = 0, VD = −5.25 kip, MD = 31.5 kip·ft'},
-{id:'7-49',ch:7,s:'p',t:'مخطط القص والعزم — حمل موزع وعزم',en:'Draw the shear and moment diagrams for the beam.',ar:'ارسم مخطط القص والعزم للكمرة (2 kN/m على أول 5 m وعزم 50 kN·m عند B).',
- draw:'سؤال رسم: ارسم المخططين، وتأكد من القيم تحت. انتبه: العزم المركز يسوي قفزة بمخطط العزم.',
- a:[['Ay','2.5','kN'],['Cy','7.5','kN'],['M just left of B','-12.5','kN·m'],['Mmax','37.5','kN·m']],
- how:['ΣMA: Cy(10) − 10(2.5) − 50 = 0 ← Cy = 7.5 kN ، و Ay = 10 − 7.5 = 2.5 kN.','القص: يبدأ +2.5 ويقل خطياً لين −7.5 عند x = 5، بعدين ثابت −7.5 لين C. (V = 0 عند x = 1.25 m ← M = 1.56 kN·m)','العزم يسار B: M = 1.56 − ½(7.5)(3.75) = −12.5 kN·m.','العزم 50 kN·m مع الساعة ← قفزة +50: يمين B = 37.5 kN·m (أكبر عزم)، وينزل خطياً لين 0 عند C.'],
- fa:'Vmax = −7.5 kN , Mmax = 37.5 kN·m at B'},
-
-{id:'8.1',ch:8,s:'b',t:'صندوق — هل يبقى متزن؟',en:'The uniform crate has a mass of 20 kg. If a force P = 80 N is applied to the crate, determine if it remains in equilibrium. The coefficient of static friction is μs = 0.3.',ar:'صندوق 20 kg عليه P = 80 N بزاوية 30°. هل يبقى متزن؟ (μs = 0.3)',
- a:[['متزن؟','نعم','','',null,['نعم','لا']],['F','69.3','N'],['NC','236','N']],
- how:['المجاهيل: F و NC و x (مكان NC من المنتصف).','ΣFx: 80 cos30° − F = 0 ← F = 69.3 N.','ΣFy: −80 sin30° + NC − 196.2 = 0 ← NC = 236 N.','ΣMO ← x = −9.08 mm (داخل القاعدة ← ما ينقلب).','Fmax = μs NC = 0.3(236) = 70.8 N > 69.3 N ← ما ينزلق. إذن الصندوق متزن ✓'],
- fa:'F = 69.3 N < 70.8 N → no slip, x inside base → no tip ⇒ Equilibrium ✓'},
-{id:'8.2',ch:8,s:'b',t:'شاحنة قلاب — معامل الاحتكاك',en:'It is observed that when the bed of the dump truck is raised to an angle of θ = 25° the vending machines will begin to slide off the bed. Determine the static coefficient of friction between a vending machine and the surface of the truckbed.',ar:'لما يرتفع صندوق الشاحنة 25° تبدأ الأجهزة تنزلق. احسب μs.',
- a:[['μs','0.466','']],
- how:['على وشك الانزلاق ← F = μs N.','W sin25° − F = 0 ، N − W cos25° = 0.','μs = F/N = tan25° = 0.466.'],
- fa:'μs = tan 25° = 0.466'},
-{id:'8.3',ch:8,s:'b',t:'سلم على جدار أملس',en:'The uniform 10-kg ladder rests against the smooth wall at B, and the end A rests on the rough horizontal plane for which μs = 0.3. Determine the angle of inclination θ of the ladder and the normal reaction at B if the ladder is on the verge of slipping.',ar:'سلم 10 kg طوله 4 m، الجدار أملس والأرض μs = 0.3. أوجد θ و NB لما يكون على وشك الانزلاق.',
- a:[['NB','29.4','N'],['θ','59.0','°']],
- how:['ΣFy: NA − 10(9.81) = 0 ← NA = 98.1 N.','على وشك الانزلاق: FA = 0.3(98.1) = 29.43 N.','ΣFx: FA − NB = 0 ← NB = 29.4 N.','ΣMA: NB(4 sinθ) − 98.1(2 cosθ) = 0 ← tanθ = 1.6667 ← θ = 59.0°.'],
- fa:'NB = 29.4 N , θ = 59.0°'},
-{id:'8.4',ch:8,s:'b',t:'سحب عمود من تحت كمرة',en:'Beam AB is subjected to a uniform load of 200 N/m and is supported at B by post BC. If the coefficients of static friction at B and C are μB = 0.2 and μC = 0.5, determine the force P needed to pull the post out from under the beam.',ar:'كمرة عليها 200 N/m ومدعومة بعمود BC. μB = 0.2 و μC = 0.5. احسب P لسحب العمود.',
- a:[['P','267','N']],
- how:['الكمرة: ΣMA ← NB = 400 N.','العمود: نفترض ينزلق عند C ويتدحرج عند B (أو العكس) ونتأكد.','لو ينزلق عند C: FC = 0.5 NC = 0.5(400) = 200 N.','ΣMC: −P(0.25) + FB(1) = 0 و ΣFx: P − FB − 200 = 0 ← P = 267 N , FB = 66.7 N.','تأكد: FB = 66.7 < μB NB = 80 N ✓ يعني الافتراض صح.'],
- fa:'P = 267 N (slips at C), FB = 66.7 N < 80 N ✓'},
-
-{id:'9.10',ch:9,s:'b',t:'مركز مساحة لوح مركّب',en:'Locate the centroid of the plate area shown.',ar:'أوجد مركز مساحة اللوح (مستطيل + مثلث − مستطيل صغير، أو حسب التقسيم).',
- a:[['x̄','-0.348','ft'],['ȳ','1.22','ft']],
- how:['قسّم الشكل لأجزاء بسيطة (مستطيلات ومثلث) — الفتحة أو الجزء المقصوص مساحته سالبة.','لكل جزء: A و x̃ و ỹ (مركز المثلث على بعد h/3 من القاعدة).','ΣA = 11.5 ft² , Σx̃A = −4 ft³ , Σỹ A = 14 ft³.','x̄ = −4/11.5 = −0.348 ft ، ȳ = 14/11.5 = 1.22 ft.'],
- fa:'x̄ = −0.348 ft , ȳ = 1.22 ft'},
-{id:'9-55',ch:9,s:'p',t:'ȳ لمقطع عضو',en:'Locate the distance ȳ to the centroid of the member\'s cross-sectional area.',ar:'أوجد ȳ لمقطع العضو.',
- a:[['ȳ','2.57','in']],
- how:['قسّم المقطع: القاعدة (6 × 1 in) + الأجزاء المائلة + الجذع (1 × 6 in).','لكل جزء A و ỹ من الأسفل.','Σỹ A = 44.25 in³ ، ΣA = 17.25 in².','ȳ = 44.25 / 17.25 = 2.57 in.'],
- fa:'ȳ = 2.57 in'},
-{id:'9-59',ch:9,s:'p',t:'مركز مساحة مركبة فيها ربع دائرة',en:'Locate the centroid (x̄, ȳ) of the composite area.',ar:'أوجد مركز المساحة المركبة (عرض 10 in، ارتفاع 6 in، وفيها ربع دائرة r = 3 in مقصوص).',
- a:[['x̄','4.83','in'],['ȳ','2.56','in']],
- how:['قسّم: مستطيلات + مثلث − ربع دائرة (مساحتها سالبة).','مركز ربع الدائرة على بعد 4r/3π من الضلعين.','Σx̃A = 233.8 , Σỹ A = 124.1 , ΣA = 48.43 in².','x̄ = 233.8 / 48.43 = 4.83 in ، ȳ = 124.1 / 48.43 = 2.56 in.'],
- fa:'x̄ = 4.83 in , ȳ = 2.56 in'},
-
-{id:'10.4',ch:10,s:'b',t:'Ix لمستطيل فيه فتحة دائرية',en:'Determine the moment of inertia of the area about the x axis.',ar:'أوجد Ix لمستطيل 100 × 150 mm فيه فتحة دائرية r = 25 mm (مركزها 75 mm فوق x).',
- a:[['Ix (×10⁶ mm⁴)','101','×10⁶ mm⁴']],
- how:['المستطيل: Ix = Ī + Ad² = (1/12)(100)(150)³ + (100)(150)(75)² = 112.5 × 10⁶ mm⁴.','الدائرة: Ix = (π/4)(25)⁴ + π(25)²(75)² = 11.4 × 10⁶ mm⁴.','Ix = 112.5 − 11.4 = 101 × 10⁶ mm⁴.'],
- fa:'Ix = 101(10⁶) mm⁴'},
-{id:'10.5',ch:10,s:'b',t:'Ix و Iy لمقطع Z',en:'Determine the moments of inertia for the cross-sectional area of the member about the x and y centroidal axes.',ar:'أوجد Ix و Iy حول المحاور المارة بالمركز لمقطع على شكل Z.',
- a:[['Ix (×10⁹ mm⁴)','2.90','×10⁹ mm⁴'],['Iy (×10⁹ mm⁴)','5.60','×10⁹ mm⁴']],
- how:['قسّم لـ 3 مستطيلات: A و D (100 × 300) و B بالنص (600 × 100).','لكل مستطيل: Ī = bh³/12 + Ad² (نظرية المحاور المتوازية).','A و D: Ix = 1.425 × 10⁹ , Iy = 1.90 × 10⁹ لكل واحد. B: Ix = 0.05 × 10⁹ , Iy = 1.80 × 10⁹.','Ix = 2(1.425) + 0.05 = 2.90 × 10⁹ ، Iy = 2(1.90) + 1.80 = 5.60 × 10⁹ mm⁴.'],
- fa:'Ix = 2.90(10⁹) mm⁴ , Iy = 5.60(10⁹) mm⁴'},
-{id:'10.7',ch:10,s:'b',t:'حاصل ضرب القصور Ixy لمقطع Z',en:'Determine the product of inertia for the cross-sectional area of the member about the x and y centroidal axes.',ar:'أوجد Ixy لنفس مقطع Z (مثال 10.5).',
- a:[['Ixy (×10⁹ mm⁴)','-3.00','×10⁹ mm⁴']],
- how:['Ixy = Σ(Īxy + A dx dy) ، والمستطيلات متماثلة حول مراكزها ← Īxy = 0.','B بالنص ← dx = dy = 0 ← مساهمته صفر.','A: (300 × 100)(−250)(200) = −1.50 × 10⁹ ، و D نفسه −1.50 × 10⁹.','Ixy = −3.00 × 10⁹ mm⁴.'],
- fa:'Ixy = −3.00(10⁹) mm⁴'},
-{id:'10-27',ch:10,s:'p',t:'ȳ و Ix′ لمقطع كمرة',en:'Determine the distance ȳ to the centroid of the beam\'s cross-sectional area; then find the moment of inertia about the x′ axis.',ar:'أوجد ȳ (من المحور x) وبعدين Ix′ حول المحور المار بالمركز.',
- a:[['ȳ','2.20','in'],['Ix′','57.9','in⁴']],
- how:['ȳ = Σỹ A / ΣA = [12(1) + 8(4)] / 20 = 2.20 in.','الجزء العلوي (6 × 2): Ī + Ad² = (1/12)(6)(2)³ + 12(1.2)² = 21.28 in⁴.','الرجلين (2 × 1 × 4): Ī + Ad² = 36.59 in⁴.','Ix′ = 21.28 + 36.59 = 57.9 in⁴.'],
- fa:'ȳ = 2.20 in , Ix′ = 57.9 in⁴'},
-{id:'10-39',ch:10,s:'p',t:'Ix لمقطع كمرة حول القاعدة',en:'Determine the moment of inertia of the beam\'s cross-sectional area about the x axis.',ar:'أوجد Ix (المحور عند القاعدة) — قاعدة 200 × 100 mm وجذع 100 × 300 mm.',
- a:[['Ix (×10⁹ mm⁴)','2.17','×10⁹ mm⁴']],
- how:['القاعدة: Ix = (1/3)bh³ أو Ī + Ad² = 66.7 × 10⁶ mm⁴.','الجذع: Ī + Ad² = 2100 × 10⁶ mm⁴.','Ix = 66.7 × 10⁶ + 2100 × 10⁶ = 2.17 × 10⁹ mm⁴.'],
- fa:'Ix = 2.17(10⁹) mm⁴'},
-{id:'10-71',ch:10,s:'p',t:'Ixy حول المركز C',en:'Determine the product of inertia of the cross-sectional area with respect to the x and y axes that have their origin located at the centroid C.',ar:'أوجد Ixy حول المحاور المارة بالمركز C.',
- a:[['Ixy','36.0','in⁴']],
- how:['قسّم لـ3 مستطيلات (فوق 4 × 1 ، النص 1 × 5 ، تحت 4 × 1).','النص مركزه على C ← مساهمته صفر.','العلوي: A dx dy = (4)(1)(1.5)(3) = 18 in⁴ ، والسفلي نفسه 18 in⁴ (الإشارتين سالبة × سالبة = موجبة).','Ixy = 18 + 0 + 18 = 36.0 in⁴.'],
- fa:'Ixy = 36.0 in⁴'}
-];
+const CH=SF_CH,Q=SF_Q;
 
 const LS='cee-sfinal';
 let done={};try{done=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
@@ -279,7 +128,7 @@ function card(q){
     <img class="fig" src="${img(q.id)}" alt="Figure ${q.id}" loading="lazy">
     ${q.draw?`<div class="draw">✏️ ${q.draw}</div>`:''}
     <div class="ans">${ins}</div>
-    <div class="btns"><button class="btn pri" data-act="chk">تحقق</button><button class="btn" data-act="how">الطريقة</button><button class="btn" data-act="show">الجواب</button></div>
+    <div class="btns"><button class="btn pri" data-act="chk">تحقق</button><button class="btn" data-act="how">الطريقة</button><button class="btn" data-act="show">الجواب</button><button class="btn" data-act="note">✍️ حل في النوت</button></div>
     <div class="res"></div>
     <div class="sol"><ol>${q.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="fa" hidden>✅ ${q.fa}</div></div>
   </article>`}
@@ -301,6 +150,7 @@ function check(q,el){
 document.getElementById('list').addEventListener('click',e=>{
   const fig=e.target.closest('.fig');if(fig){const z=document.getElementById('zoom');z.querySelector('img').src=fig.src;z.classList.add('on');return}
   const b=e.target.closest('[data-act]');if(!b)return;const el=b.closest('.q'),q=Q.find(x=>'q'+x.id===el.id),sol=el.querySelector('.sol');
+  if(b.dataset.act==='note'){try{localStorage.setItem('cee-notes-pending',q.id)}catch(e){}try{window.top.location.hash='notes'}catch(e){location.href='notes.html'}return}
   if(b.dataset.act==='chk')check(q,el);
   else if(b.dataset.act==='how'){sol.classList.toggle('on')}
   else{sol.classList.add('on');sol.querySelector('.fa').hidden=false}});
